@@ -29,7 +29,7 @@ export function startProxy(target: number, paths: string[]): Promise<{ server: S
     const path = allowedPath(req.url, paths);
     if (!path) {
       res.writeHead(404, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ title: 'Not available on the public URL', status: 404 }));
+      return res.end(JSON.stringify({ title: 'Not available on the public URL', status: 404, detail: 'This URL serves only the mock API. The UI and control API stay on localhost.', publicPaths: paths }));
     }
     const up = request({ host: '127.0.0.1', port: target, method: req.method, path, headers: req.headers }, (r) => {
       res.writeHead(r.statusCode ?? 502, r.headers);
