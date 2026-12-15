@@ -4,12 +4,24 @@ Run local mocks of third-party platforms from one browser dashboard. Use them wh
 
 The first mock is **Oracle OHIP**, which covers OPERA Cloud REST, OAuth and the Streaming API. It is documented in [mocks/ohip/README.md](mocks/ohip/README.md).
 
-## Run
+## Install and run
 
-Requires Node 20 or later.
+Requires Node 20 or later and git. One line, on macOS or Linux:
 
 ```bash
-./mockman.sh
+curl -fsSL https://raw.githubusercontent.com/SahilKumarGit/Mock-Man/master/mockman.sh | bash
+```
+
+This clones MockMan into `~/mockman` (set `MOCKMAN_HOME` to choose another folder) and runs its setup. Run the same line again to update and start it. Answers can be passed to the one-liner too:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/SahilKumarGit/Mock-Man/master/mockman.sh | MOCKMAN_PORT=4100 MOCKMAN_TUNNEL=cloudflare bash
+```
+
+From a clone, run the script directly:
+
+```bash
+git clone https://github.com/SahilKumarGit/Mock-Man.git && cd Mock-Man && ./mockman.sh
 ```
 
 The script asks two questions, then installs what is needed, builds and opens the dashboard:
@@ -35,7 +47,7 @@ MOCKMAN_PORT=4100 MOCKMAN_TUNNEL=tailscale ./mockman.sh   # tunnel: tailscale, c
 MOCKMAN_NO_OPEN=1 ./mockman.sh                            # do not open the browser
 ```
 
-Or install it as a command straight from Git: `npm i -g <git-url>`, then run `mockman` (set `MOCKMAN_PORT` and `MOCKMAN_TUNNEL` yourself).
+Or install it as a command: `npm i -g github:SahilKumarGit/Mock-Man`, then run `mockman` (set `MOCKMAN_PORT` and `MOCKMAN_TUNNEL` yourself).
 
 The dashboard shows one card per mock:
 

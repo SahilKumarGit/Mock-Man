@@ -11,6 +11,22 @@
 # Answers are saved in data/setup.env and offered as defaults next time.
 # Each mock is built the first time it is started from the dashboard.
 set -euo pipefail
+
+# Run from the URL (curl ... | bash): there is no checkout next to the script, so clone or
+# update MockMan in $MOCKMAN_HOME (default ~/mockman) and run its own copy, asking on the terminal.
+if [ ! -f "$(dirname "$0")/src/host.ts" ]; then
+  home="${MOCKMAN_HOME:-$HOME/mockman}"
+  command -v git >/dev/null || { echo "ERROR: git is required to install MockMan" >&2; exit 1; }
+  if [ -d "$home/.git" ]; then
+    echo "==> Updating MockMan in $home"
+    git -C "$home" pull --ff-only
+  else
+    echo "==> Installing MockMan in $home"
+    git clone --depth 1 https://github.com/SahilKumarGit/Mock-Man.git "$home"
+  fi
+  if [ -r /dev/tty ] && { : < /dev/tty; } 2>/dev/null; then exec bash "$home/mockman.sh" "$@" < /dev/tty; fi
+  exec bash "$home/mockman.sh" "$@"
+fi
 cd "$(dirname "$0")"
 
 say() { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
