@@ -53,7 +53,10 @@
   .empty, .muted { color: var(--muted); }
   details { margin-top: 14px; }
   summary { cursor: pointer; }
-  pre code { display: block; padding: 8px; }
+  .req { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+  .req h4 { margin: 0 0 4px; }
+  .req .row { margin-top: 8px; }
+  .resp { background: #f6f7f9; padding: 8px; border-radius: 6px; margin-top: 8px; max-height: 260px; overflow: auto; }
   #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #202634; color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 80vw; }
   #toast.show { opacity: 1; }
   #toast.err { background: var(--bad); }
@@ -90,7 +93,7 @@ function toast(msg, err) {
 const act = (p, method = 'POST', body) => api(method, p, body).then(refresh, (e) => toast(e.message, true));
 const copy = (t) => navigator.clipboard.writeText(t);
 const copyBtn = (t) => `<button data-copy="${esc(t)}">Copy</button>`;
-document.addEventListener('click', (e) => { const t = e.target.closest('[data-copy]'); if (t) { copy(t.dataset.copy); t.textContent = 'Copied'; setTimeout(() => (t.textContent = 'Copy'), 1200); } });
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-copy]'); if (t) { copy(t.dataset.copy); t.dataset.label ??= t.textContent; t.textContent = 'Copied'; setTimeout(() => (t.textContent = t.dataset.label), 1200); } });
 
 function card(x) {
   const busy = ['building', 'starting', 'stopping'].includes(x.status);
@@ -145,17 +148,64 @@ function flatten(o, prefix = '', out = []) {
 const table = (rows) => `<table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><code>${esc(v)}</code> ${copyBtn(v)}</td></tr>`).join('')}</table>`;
 
 const fill = (tpl, data) => tpl.replace(/\{([\w.]+)\}/g, (m, k) => { const v = k.split('.').reduce((o, p) => o?.[p], data); return v === undefined ? m : String(v); });
+const fillAll = (v, data) => typeof v === 'string' ? fill(v, data)
+  : Array.isArray(v) ? v.map((x) => fillAll(x, data))
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fillAll(x, data)])) : v;
+const sh = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+const tokens = {};
+let shown = null;
 
-/** Credentials and copy-ready commands from the manifest, then every raw detail folded away. */
-function connectionBlock(title, info, baseUrl, c) {
-  const data = { ...info, baseUrl };
+function curlOf(q, baseUrl) {
+  let c = `curl -s -X ${q.method} ${sh(baseUrl + q.path)}`;
+  if (q.basicAuth) c += ` -u ${sh(q.basicAuth.join(':'))}`;
+  for (const [k, v] of Object.entries(q.headers ?? {})) c += ` -H ${sh(`${k}: ${v}`)}`;
+  for (const [k, v] of Object.entries(q.form ?? {})) c += ` --data-urlencode ${sh(`${k}=${v}`)}`;
+  if (q.json !== undefined) c += ` -H 'Content-Type: application/json' -d ${sh(JSON.stringify(q.json))}`;
+  return c;
+}
+
+function requestBlock(r, i, data, baseUrl, canSend) {
+  const q = fillAll(r, data);
+  const rows = [['Request', `${q.method} ${baseUrl}${q.path}`]];
+  if (q.basicAuth) rows.push(['Basic auth username', q.basicAuth[0]], ['Basic auth password', q.basicAuth[1]]);
+  for (const [k, v] of Object.entries(q.headers ?? {})) rows.push([`Header: ${k}`, v]);
+  for (const [k, v] of Object.entries(q.form ?? {})) rows.push([`Body (x-www-form-urlencoded): ${k}`, v]);
+  if (q.json !== undefined) rows.push(['Body (JSON)', JSON.stringify(q.json)]);
+  return `<div class="req"><h4>${esc(q.label)}</h4>${q.note ? `<p class="meta">${esc(q.note)}</p>` : ''}${table(rows)}
+    <div class="row"><button data-copy="${esc(curlOf(q, baseUrl))}">Copy curl</button>${canSend ? `<button class="primary" onclick="sendRequest(${i})">Send</button>` : ''}</div>
+    ${canSend ? `<pre class="resp" id="resp-${i}" hidden></pre>` : ''}</div>`;
+}
+
+/** Credentials, ready-made requests (sendable locally), then every raw detail folded away. */
+function connectionBlock(title, info, baseUrl, c, id, canSend) {
+  const data = { ...info, baseUrl, token: tokens[id] ?? '<token>' };
   let html = `<h4>${esc(title)}</h4>`;
   html += table(c?.fields?.length ? c.fields.map(([k, v]) => [k, fill(v, data)]) : [['Base URL', baseUrl]]);
-  for (const ex of c?.examples ?? []) {
-    const cmd = fill(ex.command, data);
-    html += `<h4>${esc(ex.label)} ${copyBtn(cmd)}</h4><pre><code>${esc(cmd)}</code></pre>`;
-  }
+  (c?.requests ?? []).forEach((r, i) => (html += requestBlock(r, i, data, baseUrl, canSend)));
   return html + `<details><summary class="muted">All details</summary>${table(flatten(info))}</details>`;
+}
+
+async function sendRequest(i) {
+  const { id, data, requests } = shown;
+  const q = fillAll(requests[i], { ...data, token: tokens[id] ?? '' });
+  const headers = { ...q.headers };
+  if (q.basicAuth) headers.Authorization = 'Basic ' + btoa(q.basicAuth.join(':'));
+  let body;
+  if (q.form) { headers['Content-Type'] = 'application/x-www-form-urlencoded'; body = new URLSearchParams(q.form).toString(); }
+  else if (q.json !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(q.json); }
+  const out = $(`#resp-${i}`);
+  out.hidden = false;
+  out.textContent = 'Sending...';
+  try {
+    const r = await api('POST', `/api/mocks/${id}/send`, { method: q.method, path: q.path, headers, body });
+    let text = r.body, note = '';
+    try {
+      const j = JSON.parse(text);
+      if (j.access_token) { tokens[id] = j.access_token; note = '\n\nToken saved: the requests below now use it.'; }
+      text = JSON.stringify(j, null, 2);
+    } catch {}
+    out.textContent = `HTTP ${r.status}\n${text}${note}`;
+  } catch (e) { out.textContent = e.message; }
 }
 
 async function showInfo(id) {
@@ -165,9 +215,11 @@ async function showInfo(id) {
   try {
     const i = await api('GET', `/api/mocks/${id}/info`);
     let html = '';
-    if (i.public) html += connectionBlock('Public (Cloudflare): use these from the cloud', i.public, i.publicUrl, i.connection);
-    if (i.local) html += connectionBlock('Local: use these from this machine', i.local, i.localUrl, i.connection);
-    else html += table([['Local base URL', i.localUrl]]) + (x.hasInfo ? '<p class="empty">Start the mock to see its credentials.</p>' : '');
+    if (i.public) html += connectionBlock('Public (Cloudflare): use these from the cloud', i.public, i.publicUrl, i.connection, id, false);
+    if (i.local) {
+      shown = { id, data: { ...i.local, baseUrl: i.localUrl }, requests: i.connection?.requests ?? [] };
+      html += connectionBlock('Local: use these from this machine', i.local, i.localUrl, i.connection, id, true);
+    } else html += table([['Local base URL', i.localUrl]]) + (x.hasInfo ? '<p class="empty">Start the mock to see its credentials.</p>' : '');
     showDialog(title, html);
   } catch (e) { showDialog(title, `<p class="err">${esc(e.message)}</p>`); }
 }

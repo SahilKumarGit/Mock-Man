@@ -139,7 +139,7 @@ The search APIs accept `reservationStatuses` (`Reserved`, `DueIn`, `InHouse`, `C
 | Route | Purpose |
 |---|---|
 | `POST /mock/api/reservations/bulk` | `{count, intervalMs, arrivalFrom, arrivalTo, departureFrom?, departureTo?, minNights?, maxNights?, roomType?, ratePlanCode?, adults?, profileMode: new\|newSilent\|existing, profileId?, then: ""\|advanceCheckIn\|checkIn}` |
-| `POST /mock/api/bulk-action` | `{ids, action, intervalMs, body}`. `action` is any of `checkIn`, `checkOut`, `cancel`, `advanceCheckIn`, `reverseCheckIn`, `reverseCheckOut`, `reverseAdvanceCheckIn`, `newGuestMessage` or `update`. |
+| `POST /mock/api/bulk-action` | `{ids, action, intervalMs, body}`. `action` is any of `checkIn`, `checkOut`, `cancel`, `advanceCheckIn`, `reverseCheckIn`, `reverseCheckOut`, `reverseAdvanceCheckIn`, `newGuestMessage` or `update`. `update` with `body: {random: true}` gives each reservation 2–3 random changes (rate plan, rate amount, adults, children, market, source, payment, special request or departure date), so every one emits `UPDATE RESERVATION` with real changes. `update` with `body: {fields: {<field>: {mode, value?, from?, to?}}}` is the bulk edit behind **Edit selected…**: `mode` is `random`, `value` (roomType, ratePlanCode, marketCode, sourceCode, paymentMethod, specialRequest) or `range` (rateAmount, adults, children, nights, arrivalDate, roomId). A room range assigns distinct free rooms in order and sets the room type from the room. |
 | `POST /mock/api/reservations/{id}/{action}` | Runs a single action. `checkIn` accepts `{roomId}`. |
 | `POST /mock/api/events/replay` | `{offsets[], intervalMs?, keepUniqueEventId?}` re-sends past events as new events: new offset and timestamp, same content. With `keepUniqueEventId` the original id is kept, like an OHIP redelivery. Data is not changed. |
 | `POST /mock/api/events` | Fires a raw event without changing state: `{moduleName, eventName, primaryKey, hotelId?, detail[]}` |
@@ -151,6 +151,7 @@ The search APIs accept `reservationStatuses` (`Reserved`, `DueIn`, `InHouse`, `C
 | `PUT /mock/api/auth` | `{required, tokenTtlSeconds}` |
 | `POST /mock/api/auth/token`, `POST /mock/api/auth/revoke` | Issue a token without credentials; revoke all tokens. |
 | `GET /mock/api/state`, `GET /mock/api/events?after=OFFSET` | Inspect state and events. |
+| `GET /mock/api/rooms` | Every room with its type and the in-house reservation in it, if any. A room given when creating a reservation must exist, and the reservation takes that room's type. |
 
 ## Environment variables
 

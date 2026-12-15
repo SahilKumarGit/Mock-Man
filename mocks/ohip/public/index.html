@@ -128,6 +128,7 @@
         <input id="res-search" placeholder="Search id, conf, name, room" style="width:170px" />
         <span class="grow"></span>
         <span class="muted" id="sel-count">0 selected</span>
+        <button class="btn sm primary" id="btn-bulk-edit" hidden>Edit selected…</button>
         <button class="btn sm" id="btn-sel-matching" title="Select every reservation that matches the status filter and search, on all pages">Select all matching</button>
         <button class="btn sm" id="btn-sel-clear">Clear</button>
         <select id="bulk-act">
@@ -138,6 +139,7 @@
           <option value="reverseCheckIn">Reverse check-in</option>
           <option value="checkOut">Check out</option>
           <option value="reverseCheckOut">Reverse check-out</option>
+          <option value="randomUpdate">Update reservation (random changes)</option>
           <option value="cancel">Cancel</option>
           <option value="newGuestMessage">New guest message</option>
         </select>
@@ -341,7 +343,7 @@
     <label class="f">Arrival<input name="arrivalDate" type="date" /></label>
     <label class="f">Departure<input name="departureDate" type="date" /></label>
     <label class="f">Room type<select name="roomType"><option>STA</option><option>DLX</option><option>STE</option><option>PRS</option></select></label>
-    <label class="f">Room number<input name="roomId" placeholder="assigned at check-in" /></label>
+    <label class="f">Room number<select name="roomId"></select></label>
     <label class="f">Rate code<select name="ratePlanCode"><option>BAR</option><option>DAILYBB</option><option>AAA</option><option>CORP</option></select></label>
     <label class="f">Rate amount<input name="rateAmount" type="number" min="0" step="0.01" /></label>
     <label class="f">Adults<input name="adults" type="number" min="1" /></label>
@@ -352,6 +354,15 @@
     <label class="f">Special request<input name="specialRequest" /></label>
   </div>
   <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="dlg-edit" style="width:760px"><form method="dialog">
+  <h3 id="dlg-edit-title">Edit selected reservations</h3>
+  <p class="muted" style="margin:0 0 10px">Tick the fields to change. <b>Random</b> picks a new value for each reservation. <b>Set value</b> gives them all the same value. <b>Range</b> picks a value in the range for each one; rooms are given out in order, one per reservation. Every reservation updated emits UPDATE RESERVATION.</p>
+  <table id="edit-fields"></table>
+  <div class="grid3" style="margin-top:10px"><label class="f">Interval (ms)<input name="intervalMs" type="number" min="0" value="0" /></label></div>
+  <datalist id="dl-rooms"></datalist>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Update</button></div>
 </form></dialog>
 
 <dialog id="dlg-prof"><form method="dialog">
@@ -493,6 +504,7 @@ function renderRes() {
     <td class="actions">${resActions(r)}</td></tr>`).join('') || `<tr><td colspan="11" class="muted">No reservations</td></tr>`;
   pager('#res-pager', 'res', list.length, pageCount);
   $('#sel-count').textContent = `${selected.size} selected`;
+  $('#btn-bulk-edit').hidden = !selected.size;
   $('#sel-all').checked = rows.length > 0 && rows.every((r) => selected.has(r.id));
   $('#dl-inhouse').innerHTML = S.reservations.filter((r) => r.status !== 'Cancelled').slice(0, 300).map((r) => `<option value="${r.id}">${esc(r.guestName)} · ${r.roomId || 'no room'} · ${r.status}</option>`).join('');
 }
@@ -514,12 +526,14 @@ $('#res-body').addEventListener('change', (e) => {
   if (!id) return;
   e.target.checked ? selected.add(id) : selected.delete(id);
   $('#sel-count').textContent = `${selected.size} selected`;
+  $('#btn-bulk-edit').hidden = !selected.size;
 });
 $('#btn-sel-matching').onclick = () => { filteredRes().forEach((r) => selected.add(r.id)); renderRes(); };
 $('#btn-sel-clear').onclick = () => { selected.clear(); renderRes(); };
 $('#sel-all').onchange = (e) => {
   $$('#res-body [data-sel]').forEach((c) => { c.checked = e.target.checked; e.target.checked ? selected.add(c.dataset.sel) : selected.delete(c.dataset.sel); });
   $('#sel-count').textContent = `${selected.size} selected`;
+  $('#btn-bulk-edit').hidden = !selected.size;
 };
 
 $('#res-body').addEventListener('click', async (e) => {
@@ -540,16 +554,71 @@ $('#res-body').addEventListener('click', async (e) => {
 });
 
 $('#btn-bulk-run').onclick = () => {
-  const action = $('#bulk-act').value;
+  let action = $('#bulk-act').value;
   if (!action) return toast('Choose an action', true);
   if (!selected.size) return toast('Select reservations first', true);
   let body = {};
+  if (action === 'randomUpdate') {
+    action = 'update';
+    body = { random: true };
+  }
   if (action === 'newGuestMessage') {
     const text = prompt('Message text', 'Please contact the front desk.');
     if (text === null) return;
     body = { text };
   }
   run(api('POST', '/mock/api/bulk-action', { ids: [...selected], action, intervalMs: Number($('#bulk-int').value) || 0, body }), `Started ${action} on ${selected.size}`).then(() => { selected.clear(); renderRes(); });
+};
+
+// ---------------- bulk edit ----------------
+// [field, label, kind, choices]. Kinds match the server: choice/text = Random or Set value; number/date/room = Random or Range.
+const EDIT_UI = [
+  ['roomId', 'Room number', 'room'],
+  ['roomType', 'Room type', 'choice', ['STA', 'DLX', 'STE', 'PRS']],
+  ['ratePlanCode', 'Rate code', 'choice', ['BAR', 'DAILYBB', 'AAA', 'CORP']],
+  ['rateAmount', 'Rate amount', 'number'],
+  ['adults', 'Adults', 'number'],
+  ['children', 'Children', 'number'],
+  ['arrivalDate', 'Arrival date (keeps nights)', 'date'],
+  ['nights', 'Nights', 'number'],
+  ['marketCode', 'Market code', 'choice', ['LEISURE', 'CORPORATE', 'GROUP']],
+  ['sourceCode', 'Source code', 'choice', ['PHONE', 'WEB', 'GDS', 'WALKIN']],
+  ['paymentMethod', 'Payment method', 'choice', ['CA', 'MC', 'VA', 'AX']],
+  ['specialRequest', 'Special request', 'text'],
+];
+$('#edit-fields').innerHTML = '<tr><th>Field</th><th>How</th><th>Value or range</th></tr>' + EDIT_UI.map(([k, label, kind, choices]) => {
+  const ranged = kind === 'number' || kind === 'date' || kind === 'room';
+  const type = kind === 'date' ? 'date' : kind === 'number' ? 'number' : 'text';
+  const extra = kind === 'room' ? ' list="dl-rooms" style="width:90px"' : kind === 'number' ? ' min="0" style="width:90px"' : '';
+  const input = kind === 'choice' ? `<select data-value>${choices.map((c) => `<option>${c}</option>`).join('')}</select>`
+    : kind === 'text' ? '<input data-value placeholder="e.g. Late check-in" />'
+    : `<input data-from type="${type}"${extra} placeholder="from" /> – <input data-to type="${type}"${extra} placeholder="to" />`;
+  return `<tr data-k="${k}"><td><label class="chk"><input type="checkbox" data-on /> ${label}</label></td>
+    <td><select data-mode><option value="random">Random</option><option value="${ranged ? 'range' : 'value'}">${ranged ? 'Range' : 'Set value'}</option></select></td><td>${input}</td></tr>`;
+}).join('');
+// Typing a value or range ticks the field and switches it from Random.
+$('#edit-fields').addEventListener('input', (e) => {
+  const row = e.target.closest('tr[data-k]');
+  if (!row || e.target.matches('[data-on]')) return;
+  $('[data-on]', row).checked = true;
+  if (!e.target.matches('[data-mode]')) $('[data-mode]', row).selectedIndex = 1;
+});
+
+$('#btn-bulk-edit').onclick = async () => {
+  const rooms = await run(api('GET', '/mock/api/rooms'));
+  $('#dl-rooms').innerHTML = rooms.map((x) => `<option value="${x.roomId}">${x.roomType}</option>`).join('');
+  $('#dlg-edit-title').textContent = `Edit ${selected.size} selected reservation${selected.size === 1 ? '' : 's'}`;
+  openForm($('#dlg-edit'), { intervalMs: 0 }, (d) => {
+    const fields = {};
+    for (const row of $('#edit-fields tr[data-k]')) {
+      if (!$('[data-on]', row).checked) continue;
+      const mode = $('[data-mode]', row).value;
+      fields[row.dataset.k] = mode === 'random' ? { mode } : mode === 'value' ? { mode, value: $('[data-value]', row).value } : { mode, from: $('[data-from]', row).value, to: $('[data-to]', row).value };
+    }
+    if (!Object.keys(fields).length) return toast('Tick at least one field to update', true);
+    const ids = [...selected];
+    run(api('POST', '/mock/api/bulk-action', { ids, action: 'update', intervalMs: Number(d.intervalMs) || 0, body: { fields } }), `Updating ${ids.length} reservation(s)`).then(() => { selected.clear(); renderRes(); });
+  });
 };
 
 // ---------------- dialogs ----------------
@@ -573,15 +642,30 @@ $('#btn-bulk').onclick = () => openForm($('#dlg-bulk'), { arrivalFrom: today(), 
   run(api('POST', '/mock/api/reservations/bulk', d), `Creating ${d.count} reservations`);
 });
 
-$('#btn-new-res').onclick = () => {
+// Room number: a list of the rooms of the chosen room type. Required when creating, optional when editing.
+let rooms = [];
+function fillRooms(selected, required) {
+  const f = $('#dlg-res form');
+  const list = rooms.filter((x) => x.roomType === f.roomType.value);
+  f.roomId.innerHTML = `<option value="">${required ? 'Select a room…' : 'Not assigned'}</option>` +
+    list.map((x) => `<option value="${x.roomId}">${x.roomId}${x.occupiedBy ? ` · in house now (${x.occupiedBy})` : ''}</option>`).join('');
+  f.roomId.required = required;
+  f.roomId.value = list.some((x) => x.roomId === selected) ? selected : '';
+  f.roomType.onchange = () => fillRooms(f.roomId.value, required);
+}
+
+$('#btn-new-res').onclick = async () => {
+  rooms = await run(api('GET', '/mock/api/rooms'));
   $('#dlg-res-title').textContent = 'New reservation';
   $('#res-prof-wrap').style.display = '';
   openForm($('#dlg-res'), { arrivalDate: today(), departureDate: plusDays(today(), 2), adults: 1, children: 0, roomType: 'STA', ratePlanCode: 'BAR', rateAmount: 129 }, (d) => {
     clean(d, ['rateAmount', 'adults', 'children']);
     run(api('POST', '/mock/api/reservations', d), 'Reservation created');
   });
+  fillRooms('', true);
 };
-function editRes(r) {
+async function editRes(r) {
+  rooms = await run(api('GET', '/mock/api/rooms'));
   $('#dlg-res-title').textContent = `Edit reservation ${r.id}`;
   $('#res-prof-wrap').style.display = 'none';
   openForm($('#dlg-res'), r, (d) => {
@@ -589,6 +673,7 @@ function editRes(r) {
     clean(d, ['rateAmount', 'adults', 'children']);
     run(api('PUT', `/mock/api/reservations/${r.id}`, d), `Updated ${r.id}`);
   });
+  fillRooms(r.roomId, false);
 }
 function clean(d, nums = []) {
   for (const k of Object.keys(d)) if (d[k] === '') delete d[k];

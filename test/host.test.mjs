@@ -77,6 +77,18 @@ test('start runs the mock with its settings, stop ends it', async () => {
   assert.equal(await portOpen(MOCK_PORT), false);
 });
 
+test('send forwards a request to the running mock only', async () => {
+  await api('POST', '/api/mocks/example/start');
+  await waitFor('running');
+  const ok = await api('POST', '/api/mocks/example/send', { method: 'GET', path: '/api/items', headers: { authorization: 'Bearer x' } });
+  assert.equal(ok.body.status, 200);
+  assert.equal(JSON.parse(ok.body.body)[0].name, 'Widget');
+  assert.equal((await api('POST', '/api/mocks/example/send', { method: 'GET', path: 'http://evil.example/' })).status, 400);
+  await api('POST', '/api/mocks/example/stop');
+  await waitFor('stopped');
+  assert.equal((await api('POST', '/api/mocks/example/send', { method: 'GET', path: '/api/items' })).status, 409);
+});
+
 test('a busy port gives a clear error', async () => {
   const blocker = netServer().listen(MOCK_PORT);
   await new Promise((r) => blocker.once('listening', r));

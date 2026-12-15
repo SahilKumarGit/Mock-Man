@@ -358,6 +358,7 @@ function info(base: string) {
 }
 
 route('GET', '/mock/api/info', (_q, _s, _p, { base }) => info(base));
+route('GET', '/mock/api/rooms', () => store.rooms());
 route('GET', '/mock/api/state', (_q, _s, _p, { base }) => ({
   info: info(base),
   reservations: [...store.reservations.values()].map(resView).reverse(),

@@ -145,6 +145,45 @@ test('bulk create with interval emits one NEW RESERVATION per reservation', asyn
   await c.client.dispose();
 });
 
+test('bulk random update emits UPDATE RESERVATION with changed values for each reservation', async () => {
+  await sleep(200);
+  const ids = (await api('GET', '/mock/api/state')).body.reservations.filter((r) => r.status === 'Reserved').slice(0, 3).map((r) => r.id);
+  const c = consume(Q('offsetType: "highest"'));
+  await sleep(300);
+  await api('POST', '/mock/api/bulk-action', { ids, action: 'update', intervalMs: 0, body: { random: true } });
+  await sleep(500);
+  const updates = c.events.filter((e) => e.eventName === 'UPDATE RESERVATION');
+  assert.deepEqual(updates.map((e) => e.primaryKey).sort(), [...ids].sort());
+  for (const e of updates) assert.ok(e.detail.filter((d) => d.oldValue !== d.newValue).length >= 2);
+  await c.client.dispose();
+});
+
+test('create with a room: unknown room is rejected, room type follows the room', async () => {
+  assert.equal((await api('POST', '/mock/api/reservations', { roomId: '999' })).status, 400);
+  const r = (await api('POST', '/mock/api/reservations', { roomId: '405', roomType: 'STA' })).body;
+  assert.equal(r.roomId, '405');
+  assert.equal(r.roomType, 'DLX');
+});
+
+test('bulk edit: room range gives distinct free rooms in order, values and ranges apply, bad specs are rejected', async () => {
+  const state = (await api('GET', '/mock/api/state')).body;
+  const ids = state.reservations.filter((r) => r.status === 'Reserved').slice(0, 3).map((r) => r.id);
+  const busy = new Set((await api('GET', '/mock/api/rooms')).body.filter((x) => x.occupiedBy).map((x) => x.roomId));
+  const fields = { roomId: { mode: 'range', from: '301', to: '320' }, ratePlanCode: { mode: 'value', value: 'AAA' }, nights: { mode: 'range', from: '2', to: '2' } };
+  assert.equal((await api('POST', '/mock/api/bulk-action', { ids, action: 'update', body: { fields } })).status, 200);
+  await sleep(300);
+  const after = (await api('GET', '/mock/api/state')).body.reservations.filter((r) => ids.includes(r.id));
+  const rooms = after.map((r) => r.roomId);
+  assert.equal(new Set(rooms).size, 3);
+  for (const r of after) {
+    assert.ok(r.roomId >= '301' && r.roomId <= '320' && !busy.has(r.roomId));
+    assert.equal(r.ratePlanCode, 'AAA');
+    assert.equal((Date.parse(r.departureDate) - Date.parse(r.arrivalDate)) / 86400000, 2);
+  }
+  assert.equal((await api('POST', '/mock/api/bulk-action', { ids, action: 'update', body: { fields: { adults: { mode: 'range', from: '4', to: '1' } } } })).status, 400);
+  assert.equal((await api('POST', '/mock/api/bulk-action', { ids, action: 'update', body: { fields: { status: { mode: 'random' } } } })).status, 400);
+});
+
 test('chaos duplicate delivers the same offset twice', async () => {
   await sleep(200);
   await api('PUT', '/mock/api/chaos', { duplicate: { enabled: true, rate: 1 } });

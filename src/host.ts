@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage } from 'node:http';
 import { join } from 'node:path';
-import { ROOT, MOCKS_DIR, mocks, view, start, stop, restart, reset, updateSettings, setSharing, info, stopAll, ApiError, type Mock } from './mocks.js';
+import { ROOT, MOCKS_DIR, mocks, view, start, stop, restart, reset, updateSettings, setSharing, info, send, stopAll, ApiError, type Mock } from './mocks.js';
 
 const PORT = Number(process.env.MOCKMAN_PORT || 4000);
 const LOCAL = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
@@ -35,6 +35,7 @@ async function handle(req: IncomingMessage, path: string) {
   if (req.method === 'GET' && action === 'info') return info(x);
   if (req.method === 'GET' && action === 'logs') return x.logs;
   if (req.method === 'GET') throw new ApiError(404, 'Not found.');
+  if (req.method === 'POST' && action === 'send') return send(x, await readJson(req));
   if (x.status === 'building' || x.status === 'stopping') throw new ApiError(409, `${x.m.name} is ${x.status}. Try again when it finishes.`);
 
   if (req.method === 'POST' && actions[action]) background(actions[action](x));

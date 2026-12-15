@@ -34,7 +34,18 @@ interface Manifest {
   settings?: Setting[];
   share?: { paths: string[]; env?: Record<string, string>; secrets?: string[] };
   /** Shown in the Connection dialog; {placeholders} are filled from the info response and {baseUrl}. */
-  connection?: { fields?: [string, string][]; examples?: { label: string; command: string }[] };
+  connection?: { fields?: [string, string][]; requests?: TryRequest[] };
+}
+/** A ready-made request shown in the Connection dialog; strings may hold {placeholders}. */
+interface TryRequest {
+  label: string;
+  note?: string;
+  method: string;
+  path: string;
+  basicAuth?: [string, string];
+  headers?: Record<string, string>;
+  form?: Record<string, string>;
+  json?: unknown;
 }
 interface Saved {
   port?: number;
@@ -252,6 +263,16 @@ export async function info(x: Mock) {
     local: await get({ 'x-forwarded-host': `localhost:${port}` }),
     public: publicUrl ? await get({ 'x-forwarded-host': new URL(publicUrl).host, 'x-forwarded-proto': 'https' }) : undefined,
   };
+}
+
+/** Sends a request from the dashboard to the mock's own local port (browsers cannot, because of CORS on Authorization). */
+export async function send(x: Mock, r: any) {
+  if (x.status !== 'running') throw new ApiError(409, `${x.m.name} is not running.`);
+  const method = String(r?.method ?? '').toUpperCase();
+  const path = String(r?.path ?? '');
+  if (!['GET', 'POST', 'PUT', 'DELETE'].includes(method) || !path.startsWith('/')) throw new ApiError(400, 'Invalid request.');
+  const res = await fetch(`http://127.0.0.1:${portOf(x)}${path}`, { method, headers: r.headers ?? {}, body: method === 'GET' ? undefined : r.body });
+  return { status: res.status, body: await res.text() };
 }
 
 export const view = (x: Mock) => ({

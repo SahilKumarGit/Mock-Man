@@ -105,6 +105,14 @@ const RATE_PLANS = ['BAR', 'DAILYBB', 'AAA', 'CORP'];
 const MARKETS = ['LEISURE', 'CORPORATE', 'GROUP'];
 const SOURCES = ['PHONE', 'WEB', 'GDS', 'WALKIN'];
 const PAYMENTS = ['CA', 'MC', 'VA', 'AX'];
+/** Fields the bulk edit can change, and how each is given: one of a list, a number range, a date range, or a room range. */
+type EditSpec = { mode: 'random' | 'value' | 'range'; value?: string; from?: string; to?: string };
+const EDIT_FIELDS: Record<string, 'choice' | 'number' | 'date' | 'room'> = {
+  roomType: 'choice', ratePlanCode: 'choice', marketCode: 'choice', sourceCode: 'choice', paymentMethod: 'choice', specialRequest: 'choice',
+  rateAmount: 'number', adults: 'number', children: 'number', nights: 'number', arrivalDate: 'date', roomId: 'room',
+};
+const SPECIAL_REQUESTS = ['Late check-in', 'High floor', 'Extra pillows', 'Airport pickup', 'Quiet room'];
+const CHOICES: Record<string, string[]> = { roomType: Object.keys(ROOM_TYPES), ratePlanCode: RATE_PLANS, marketCode: MARKETS, sourceCode: SOURCES, paymentMethod: PAYMENTS, specialRequest: SPECIAL_REQUESTS };
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -405,7 +413,9 @@ export class Store extends EventEmitter {
     const arrival = input.arrivalDate || this.businessDate;
     const departure = input.departureDate || addDays(arrival, 1);
     if (departure < arrival) throw new OhipError(400, 'Departure date must not be before arrival date', 'RSV-400');
-    const roomType = input.roomType && ROOM_TYPES[input.roomType] ? input.roomType : pick(Object.keys(ROOM_TYPES).slice(0, 3));
+    const room = input.roomId ? ROOMS.find((x) => x.roomId === input.roomId) : undefined;
+    if (input.roomId && !room) throw new OhipError(400, `Room ${input.roomId} does not exist`, 'FOF-ROOM');
+    const roomType = room?.roomType ?? (input.roomType && ROOM_TYPES[input.roomType] ? input.roomType : pick(Object.keys(ROOM_TYPES).slice(0, 3)));
     const ts = now();
     const r: Reservation = {
       id: String(++this.seq.res),
@@ -416,7 +426,7 @@ export class Store extends EventEmitter {
       advanceCheckedIn: false,
       arrivalDate: arrival,
       departureDate: departure,
-      roomId: input.roomId ?? '',
+      roomId: room?.roomId ?? '',
       roomType,
       ratePlanCode: input.ratePlanCode || pick(RATE_PLANS),
       rateAmount: input.rateAmount ?? ROOM_TYPES[roomType].rate,
@@ -479,6 +489,12 @@ export class Store extends EventEmitter {
       r.roomId = '';
     });
     return r;
+  }
+
+  /** Every room, with the in-house reservation currently in it (if any). */
+  rooms() {
+    const inHouse = new Map([...this.reservations.values()].filter((r) => r.status === 'InHouse' && r.roomId).map((r) => [r.roomId, r.id]));
+    return ROOMS.map((x) => ({ ...x, occupiedBy: inHouse.get(x.roomId) ?? null }));
   }
 
   private freeRooms(roomType?: string) {
@@ -703,9 +719,95 @@ export class Store extends EventEmitter {
     });
   }
 
+  /** 2-3 fields set to a value different from the current one, so the update event always carries changes. */
+  randomPatch(id: string): Partial<Reservation> {
+    const r = this.getReservation(id);
+    const other = <T>(list: T[], cur: T) => pick(list.filter((v) => v !== cur));
+    const changes: Array<() => Partial<Reservation>> = [
+      () => ({ ratePlanCode: other(RATE_PLANS, r.ratePlanCode) }),
+      () => ({ rateAmount: r.rateAmount + (Math.random() < 0.5 ? -1 : 1) * (10 + Math.floor(Math.random() * 41)) }),
+      () => ({ adults: other([1, 2, 3, 4], r.adults) }),
+      () => ({ children: other([0, 1, 2], r.children) }),
+      () => ({ marketCode: other(MARKETS, r.marketCode) }),
+      () => ({ sourceCode: other(SOURCES, r.sourceCode) }),
+      () => ({ paymentMethod: other(PAYMENTS, r.paymentMethod) }),
+      () => ({ specialRequest: other(SPECIAL_REQUESTS, r.specialRequest) }),
+      () => ({ departureDate: addDays(r.departureDate, daysBetween(r.arrivalDate, r.departureDate) > 1 && Math.random() < 0.5 ? -1 : 1) }),
+    ].sort(() => Math.random() - 0.5);
+    return Object.assign({}, ...changes.slice(0, 2 + Math.floor(Math.random() * 2)).map((c) => c()));
+  }
+
+  /** Checks a bulk-edit spec ({ field: { mode, value?, from?, to? } }) before any reservation is touched. */
+  validateEditFields(fields: Record<string, EditSpec>) {
+    const bad = (msg: string) => new OhipError(400, msg, 'RSV-400');
+    if (!fields || typeof fields !== 'object' || !Object.keys(fields).length) throw bad('Choose at least one field to update');
+    for (const [k, s] of Object.entries(fields)) {
+      const kind = EDIT_FIELDS[k];
+      if (!kind) throw bad(`Field ${k} cannot be bulk edited`);
+      if (s?.mode === 'random') continue;
+      if (s?.mode === 'value' && kind === 'choice') {
+        if (k !== 'specialRequest' && !CHOICES[k].includes(String(s.value))) throw bad(`${k} must be one of ${CHOICES[k].join(', ')}`);
+        if (!String(s.value ?? '').trim()) throw bad(`${k} needs a value`);
+        continue;
+      }
+      if (s?.mode !== 'range' || kind === 'choice') throw bad(`${k}: mode must be ${kind === 'choice' ? 'random or value' : 'random or range'}`);
+      const from = String(s.from ?? ''), to = String(s.to ?? '');
+      if (kind === 'number' && !(from !== '' && to !== '' && Number(from) >= 0 && Number(from) <= Number(to))) throw bad(`${k}: range needs 0 <= from <= to`);
+      if (kind === 'date' && !(/^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to)) throw bad(`${k}: range needs two dates, from <= to`);
+      if (kind === 'room' && (!ROOMS.some((x) => x.roomId === from) || !ROOMS.some((x) => x.roomId === to))) throw bad(`roomId: rooms ${from} and ${to} must both exist`);
+    }
+  }
+
+  /** The patch for one reservation in a bulk edit. `used` holds rooms already given out in this job, so a room range assigns distinct rooms. */
+  patchFromEditFields(id: string, fields: Record<string, EditSpec>, used: Set<string>): Partial<Reservation> {
+    const r = this.getReservation(id);
+    if (r.status === 'Cancelled' || r.status === 'CheckedOut') throw new OhipError(409, `Reservation ${id} is ${r.status} and cannot be updated`, 'RSV-409');
+    const other = <T>(list: T[], cur: T) => pick(list.filter((v) => v !== cur));
+    const between = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
+    const p: Partial<Reservation> = {};
+    for (const k of Object.keys(CHOICES)) {
+      const s = fields[k];
+      if (s) (p as any)[k] = s.mode === 'value' ? String(s.value) : other(CHOICES[k], (r as any)[k]);
+    }
+    const num = (k: 'rateAmount' | 'adults' | 'children', random: () => number) => {
+      const s = fields[k];
+      if (s) p[k] = s.mode === 'range' ? between(Number(s.from), Number(s.to)) : random();
+    };
+    num('rateAmount', () => Math.max(0, r.rateAmount + (Math.random() < 0.5 ? -1 : 1) * between(10, 50)));
+    num('adults', () => other([1, 2, 3, 4], r.adults));
+    num('children', () => other([0, 1, 2], r.children));
+    const nights = daysBetween(r.arrivalDate, r.departureDate);
+    const a = fields.arrivalDate;
+    if (a && r.status !== 'InHouse') {
+      const days = a.mode === 'range' ? daysBetween(String(a.from), String(a.to)) : 14;
+      p.arrivalDate = addDays(a.mode === 'range' ? String(a.from) : this.businessDate, between(0, days));
+      p.departureDate = addDays(p.arrivalDate, nights);
+    }
+    const n = fields.nights;
+    if (n) p.departureDate = addDays(p.arrivalDate ?? r.arrivalDate, Math.max(1, n.mode === 'range' ? between(Number(n.from), Number(n.to)) : other([1, 2, 3, 4, 5, 6, 7], nights)));
+    const room = fields.roomId;
+    if (room || (p.roomType && r.roomId)) {
+      const busy = new Set(this.rooms().filter((x) => x.occupiedBy && x.occupiedBy !== r.id).map((x) => x.roomId));
+      let candidates = ROOMS.filter((x) => !busy.has(x.roomId) && !used.has(x.roomId) && x.roomId !== r.roomId);
+      if (room?.mode === 'range') {
+        const [i, j] = [ROOMS.findIndex((x) => x.roomId === room.from), ROOMS.findIndex((x) => x.roomId === room.to)].sort((x, y) => x - y);
+        candidates = candidates.filter((x) => { const at = ROOMS.indexOf(x); return at >= i && at <= j; });
+      } else candidates = candidates.filter((x) => x.roomType === (p.roomType ?? r.roomType));
+      const chosen = room?.mode === 'range' ? candidates[0] : candidates.length ? pick(candidates) : undefined;
+      if (!chosen) throw new OhipError(409, `No free room left for reservation ${id}`, 'FOF-ROOM');
+      used.add(chosen.roomId);
+      p.roomId = chosen.roomId;
+      p.roomType = chosen.roomType;
+    }
+    return p;
+  }
+
   bulkAction(ids: string[], action: string, intervalMs: number, body: any = {}): Job {
+    const fields = action === 'update' ? body?.fields : undefined;
+    if (fields) this.validateEditFields(fields);
+    const used = new Set<string>();
     return this.startJob(`${action} × ${ids.length}`, ids, intervalMs, (id) => {
-      if (action === 'update') this.updateReservation(id, body);
+      if (action === 'update') this.updateReservation(id, fields ? this.patchFromEditFields(id, fields, used) : body?.random ? this.randomPatch(id) : body);
       else if (action === 'newGuestMessage') this.createMessage(id, body);
       else this.runAction(id, action, body);
       return id;

@@ -27,7 +27,7 @@ A mock is a folder in `mocks/` that contains a `mock.json`. MockMan finds it at 
 | `share.env` | | Env vars forced while shared, e.g. `{ "STRICT_AUTH": "true" }` |
 | `share.secrets` | | Env var names that get a random value, generated once, while shared |
 | `connection.fields` | | `[label, template]` pairs shown at the top of **Connection & credentials**, e.g. `["Client id", "{credentials.clientId}"]`. `{path}` is filled from the `infoPath` response; `{baseUrl}` is the local or public base URL. |
-| `connection.examples` | | `[{ "label", "command" }]`: copy-ready test commands, using the same placeholders |
+| `connection.requests` | | Ready-made requests shown with **Copy curl** and **Send**: `[{ label, note?, method, path, basicAuth?: [user, pass], headers?, form?, json? }]`, using the same placeholders. `{token}` is the last `access_token` a request returned. **Send** goes through MockMan to the mock's local port only. |
 
 The OHIP manifest, [mocks/ohip/mock.json](../mocks/ohip/mock.json), is a complete example.
 
