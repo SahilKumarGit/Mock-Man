@@ -26,7 +26,15 @@ A mock is a folder in `mocks/` that contains a `mock.json`. MockMan finds it at 
 | `share.paths` | | Path prefixes that are public through Cloudflare. Without `share`, the mock cannot be shared. A prefix ending in `/` matches everything under it; any other value matches that exact path and its subpaths. |
 | `share.env` | | Env vars forced while shared, e.g. `{ "STRICT_AUTH": "true" }` |
 | `share.secrets` | | Env var names that get a random value, generated once, while shared |
+| `connection.fields` | | `[label, template]` pairs shown at the top of **Connection & credentials**, e.g. `["Client id", "{credentials.clientId}"]`. `{path}` is filled from the `infoPath` response; `{baseUrl}` is the local or public base URL. |
+| `connection.examples` | | `[{ "label", "command" }]`: copy-ready test commands, using the same placeholders |
 
 The OHIP manifest, [mocks/ohip/mock.json](../mocks/ohip/mock.json), is a complete example.
+
+## Look and feel
+
+If the mock has its own UI, copy the `:root` design tokens and the component styles (header, panels, buttons, badges, dialogs, toast) from [public/index.html](../public/index.html). Title its header `MockMan · <Platform>`. Every screen then looks like part of one product.
+
+## Security
 
 Keep the mock's UI and control endpoints out of `share.paths`. Anything listed there can be reached by anyone who has the public URL.

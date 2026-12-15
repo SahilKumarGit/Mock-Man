@@ -18,5 +18,36 @@
     "paths": ["/oauth/", "/rsv/", "/fof/", "/csh/", "/crm/", "/hsk/", "/ent/", "/subscriptions"],
     "env": { "STRICT_AUTH": "true" },
     "secrets": ["APP_KEY", "OAUTH_CLIENT_SECRET", "OAUTH_PASSWORD"]
+  },
+  "connection": {
+    "fields": [
+      ["REST base URL", "{baseUrl}"],
+      ["Token URL (POST)", "{baseUrl}/oauth/v1/tokens"],
+      ["Client id", "{credentials.clientId}"],
+      ["Client secret", "{credentials.clientSecret}"],
+      ["Username", "{credentials.username}"],
+      ["Password", "{credentials.password}"],
+      ["Enterprise id", "{credentials.enterpriseId}"],
+      ["App key (x-app-key header)", "{appKey}"],
+      ["Hotel id (x-hotelid header)", "{hotelId}"],
+      ["Chain code", "{chainCode}"],
+      ["Credentials checked", "{authRequired}"],
+      ["Stream URL", "{wsUrl}"],
+      ["Stream subprotocol", "{subprotocol}"]
+    ],
+    "examples": [
+      {
+        "label": "Get a token (client_credentials)",
+        "command": "curl -s -X POST '{baseUrl}/oauth/v1/tokens' -u '{credentials.clientId}:{credentials.clientSecret}' -H 'x-app-key: {appKey}' -H 'enterpriseId: {credentials.enterpriseId}' -d 'grant_type=client_credentials'"
+      },
+      {
+        "label": "Get a token (password)",
+        "command": "curl -s -X POST '{baseUrl}/oauth/v1/tokens' -u '{credentials.clientId}:{credentials.clientSecret}' -H 'x-app-key: {appKey}' -d 'grant_type=password&username={credentials.username}&password={credentials.password}'"
+      },
+      {
+        "label": "Get a token, then list reservations",
+        "command": "TOKEN=$(curl -s -X POST '{baseUrl}/oauth/v1/tokens' -u '{credentials.clientId}:{credentials.clientSecret}' -H 'x-app-key: {appKey}' -H 'enterpriseId: {credentials.enterpriseId}' -d 'grant_type=client_credentials' | sed -E 's/.*\"access_token\":\"([^\"]+)\".*/\\1/') && curl -s '{baseUrl}/rsv/v1/hotels/{hotelId}/reservations?limit=5' -H \"Authorization: Bearer $TOKEN\" -H 'x-app-key: {appKey}' -H 'x-hotelid: {hotelId}'"
+      }
+    ]
   }
 }

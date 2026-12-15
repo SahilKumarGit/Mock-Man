@@ -5,53 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MockMan</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#5d6675; --line:#e2e5ea; --accent:#2457d6; --ok:#1a7f45; --warn:#a15c00; --bad:#b42318; }
+  /* Same design tokens and components as the mock UIs (see mocks/ohip/public/index.html). */
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2330; --muted: #667085; --line: #e3e6eb;
+    --accent: #4f46e5; --accent-ink: #fff; --ok: #1f7a4d; --warn: #b26b00; --bad: #b42318; --info: #175cd3;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-  header { padding:20px 32px; border-bottom:1px solid var(--line); background:var(--card); }
-  header h1 { margin:0; font-size:20px; }
-  header p { margin:2px 0 0; color:var(--muted); }
-  main { padding:24px 32px; display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; display:flex; flex-direction:column; gap:10px; }
-  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
-  .card h2 { margin:0; font-size:16px; }
-  .desc, .meta { color:var(--muted); margin:0; }
-  .badge { font-size:12px; padding:2px 8px; border-radius:99px; background:#eceff3; color:var(--muted); white-space:nowrap; }
-  .badge.running, .badge.online { background:#e3f4ea; color:var(--ok); }
-  .badge.building, .badge.starting, .badge.stopping, .badge.connecting { background:#fdf1e0; color:var(--warn); }
-  .badge.error { background:#fde8e7; color:var(--bad); }
-  .err { color:var(--bad); background:#fdf3f2; border-radius:6px; padding:6px 8px; margin:0; }
-  .row { display:flex; flex-wrap:wrap; gap:6px; }
-  button, .btn { font:inherit; border:1px solid var(--line); background:#fff; color:var(--text); border-radius:6px; padding:5px 10px; cursor:pointer; text-decoration:none; }
-  button:hover, .btn:hover { border-color:#c4cad3; }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button:disabled { opacity:.5; cursor:default; }
-  .share { border-top:1px solid var(--line); padding-top:10px; display:flex; flex-direction:column; gap:6px; }
-  .share label { display:flex; gap:6px; align-items:center; font-weight:600; }
-  .url { display:flex; gap:6px; align-items:center; }
-  code { font:12px/1.4 ui-monospace, Menlo, monospace; background:#f1f3f6; padding:2px 5px; border-radius:4px; word-break:break-all; }
-  dialog { border:1px solid var(--line); border-radius:10px; padding:0; width:min(760px, 92vw); max-height:85vh; }
-  dialog::backdrop { background:rgba(20,25,35,.35); }
-  .dlg-head { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; }
-  .dlg-head h3 { margin:0; font-size:15px; }
-  .dlg-body { padding:14px 18px; overflow:auto; }
-  table { width:100%; border-collapse:collapse; }
-  td { padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
-  td:first-child { color:var(--muted); width:34%; }
-  h4 { margin:14px 0 6px; }
-  form label { display:block; margin:0 0 10px; }
-  form input[type=text], form input[type=number] { display:block; width:100%; margin-top:3px; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
-  pre { margin:0; font:12px/1.45 ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; }
-  .empty { color:var(--muted); }
+  body { margin: 0; font: 13px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: #202634; color: #fff; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .meta { font-size: 12px; color: #c9cfdb; }
+  main { padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; align-items: start; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .card h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .desc, .meta { color: var(--muted); margin: 0; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #eef0f4; color: var(--muted); white-space: nowrap; }
+  .badge.running, .badge.online { background: #e6f4ec; color: var(--ok); }
+  .badge.building, .badge.starting, .badge.stopping, .badge.connecting { background: #fff4e0; color: var(--warn); }
+  .badge.error { background: #fdecea; color: var(--bad); }
+  .err { color: var(--bad); background: #fdecea; border-radius: 6px; padding: 6px 8px; margin: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 6px 10px; cursor: pointer; text-decoration: none; }
+  button:hover, .btn:hover { border-color: #b8bec9; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.primary:hover { filter: brightness(1.05); border-color: var(--accent); }
+  button.sm { padding: 2px 7px; font-size: 12px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .share { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .share label { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+  .url { display: flex; gap: 6px; align-items: center; }
+  code { font-family: var(--mono); font-size: 12px; background: #f6f7f9; padding: 2px 5px; border-radius: 4px; word-break: break-all; }
+  dialog { border: 1px solid var(--line); border-radius: 10px; padding: 0; width: 720px; max-width: 95vw; max-height: 85vh; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+  dialog::backdrop { background: rgba(20, 24, 34, .35); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; }
+  .dlg-head h3 { margin: 0; font-size: 15px; }
+  .dlg-body { padding: 16px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { color: var(--muted); width: 34%; }
+  h4 { margin: 14px 0 8px; font-size: 13px; }
+  form label { display: flex; flex-direction: column; gap: 3px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
+  form label.chk { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); font-size: 13px; }
+  input { font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  pre { margin: 0; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  .empty, .muted { color: var(--muted); }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; }
+  pre code { display: block; padding: 8px; }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #202634; color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 80vw; }
+  #toast.show { opacity: 1; }
+  #toast.err { background: var(--bad); }
 </style>
 </head>
 <body>
 <header>
   <h1>MockMan</h1>
-  <p>Local mocks of third-party platforms. Start one, then point your product at its URL.</p>
+  <span class="meta">Local mocks of third-party platforms. Start one, then point your product at its URL.</span>
 </header>
 <main id="cards"><p class="empty">Loading...</p></main>
-<dialog id="dlg"><div class="dlg-head"><h3 id="dlg-title"></h3><button onclick="dlg.close()">Close</button></div><div class="dlg-body" id="dlg-body"></div></dialog>
+<dialog id="dlg"><div class="dlg-head"><h3 id="dlg-title"></h3><button class="sm" onclick="dlg.close()">Close</button></div><div class="dlg-body" id="dlg-body"></div></dialog>
+<div id="toast"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -65,7 +80,14 @@ async function api(method, path, body) {
   if (!r.ok) throw new Error(data.error || r.statusText);
   return data;
 }
-const act = (p, method = 'POST', body) => api(method, p, body).then(refresh, (e) => alert(e.message));
+function toast(msg, err) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => (t.className = ''), 3500);
+}
+const act = (p, method = 'POST', body) => api(method, p, body).then(refresh, (e) => toast(e.message, true));
 const copy = (t) => navigator.clipboard.writeText(t);
 const copyBtn = (t) => `<button data-copy="${esc(t)}">Copy</button>`;
 document.addEventListener('click', (e) => { const t = e.target.closest('[data-copy]'); if (t) { copy(t.dataset.copy); t.textContent = 'Copied'; setTimeout(() => (t.textContent = 'Copy'), 1200); } });
@@ -92,7 +114,7 @@ function card(x) {
         ? `<button onclick="act('${base}/stop')" ${x.status === 'building' || x.status === 'stopping' ? 'disabled' : ''}>Stop</button><button onclick="act('${base}/restart')" ${busy ? 'disabled' : ''}>Restart</button>`
         : `<button class="primary" onclick="act('${base}/start')">Start</button>`}
       ${x.uiUrl && running ? `<a class="btn" href="${esc(x.uiUrl)}" target="_blank" rel="noopener">Open UI ↗</a>` : ''}
-      <button onclick="showInfo('${x.id}')">Connection</button>
+      <button onclick="showInfo('${x.id}')">Connection &amp; credentials</button>
       <button onclick="showSettings('${x.id}')" ${busy ? 'disabled' : ''}>Settings</button>
       <button onclick="showLogs('${x.id}')">Logs</button>
       <button onclick="resetData('${x.id}')" ${busy ? 'disabled' : ''}>Reset data</button>
@@ -122,23 +144,38 @@ function flatten(o, prefix = '', out = []) {
 }
 const table = (rows) => `<table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><code>${esc(v)}</code> ${copyBtn(v)}</td></tr>`).join('')}</table>`;
 
+const fill = (tpl, data) => tpl.replace(/\{([\w.]+)\}/g, (m, k) => { const v = k.split('.').reduce((o, p) => o?.[p], data); return v === undefined ? m : String(v); });
+
+/** Credentials and copy-ready commands from the manifest, then every raw detail folded away. */
+function connectionBlock(title, info, baseUrl, c) {
+  const data = { ...info, baseUrl };
+  let html = `<h4>${esc(title)}</h4>`;
+  html += table(c?.fields?.length ? c.fields.map(([k, v]) => [k, fill(v, data)]) : [['Base URL', baseUrl]]);
+  for (const ex of c?.examples ?? []) {
+    const cmd = fill(ex.command, data);
+    html += `<h4>${esc(ex.label)} ${copyBtn(cmd)}</h4><pre><code>${esc(cmd)}</code></pre>`;
+  }
+  return html + `<details><summary class="muted">All details</summary>${table(flatten(info))}</details>`;
+}
+
 async function showInfo(id) {
   const x = find(id);
-  showDialog(`${x.name}: connection`, '<p class="empty">Loading...</p>');
+  const title = `${x.name}: connection & credentials`;
+  showDialog(title, '<p class="empty">Loading...</p>');
   try {
     const i = await api('GET', `/api/mocks/${id}/info`);
-    let html = table([['Local base URL', i.localUrl], ...(i.publicUrl ? [['Public base URL', i.publicUrl]] : [])]);
-    if (i.public) html += `<h4>Public (Cloudflare): use these from the cloud</h4>${table(flatten(i.public))}`;
-    if (i.local) html += `<h4>Local</h4>${table(flatten(i.local))}`;
-    else if (x.hasInfo) html += '<p class="empty">Start the mock to see its connection details.</p>';
-    showDialog(`${x.name}: connection`, html);
-  } catch (e) { showDialog(`${x.name}: connection`, `<p class="err">${esc(e.message)}</p>`); }
+    let html = '';
+    if (i.public) html += connectionBlock('Public (Cloudflare): use these from the cloud', i.public, i.publicUrl, i.connection);
+    if (i.local) html += connectionBlock('Local: use these from this machine', i.local, i.localUrl, i.connection);
+    else html += table([['Local base URL', i.localUrl]]) + (x.hasInfo ? '<p class="empty">Start the mock to see its credentials.</p>' : '');
+    showDialog(title, html);
+  } catch (e) { showDialog(title, `<p class="err">${esc(e.message)}</p>`); }
 }
 
 function showSettings(id) {
   const x = find(id);
   const fields = x.settings.map((s) => s.type === 'boolean'
-    ? `<label><input type="checkbox" name="${esc(s.env)}" ${s.value === 'true' ? 'checked' : ''}> ${esc(s.label)} <code>${esc(s.env)}</code></label>`
+    ? `<label class="chk"><input type="checkbox" name="${esc(s.env)}" ${s.value === 'true' ? 'checked' : ''}> ${esc(s.label)} <code>${esc(s.env)}</code></label>`
     : `<label>${esc(s.label)} <code>${esc(s.env)}</code><input type="text" name="${esc(s.env)}" value="${esc(s.value)}"></label>`).join('');
   showDialog(`${x.name}: settings`, `
     <form id="settings">
@@ -153,7 +190,7 @@ function showSettings(id) {
     const f = e.target;
     const env = Object.fromEntries(x.settings.map((s) => [s.env, s.type === 'boolean' ? String(f[s.env].checked) : f[s.env].value]));
     try { await api('PUT', `/api/mocks/${id}/settings`, { port: Number(f.port.value), env }); dlg.close(); refresh(); }
-    catch (err) { alert(err.message); }
+    catch (err) { toast(err.message, true); }
   };
 }
 

@@ -33,6 +33,8 @@ interface Manifest {
   uiPath?: string;
   settings?: Setting[];
   share?: { paths: string[]; env?: Record<string, string>; secrets?: string[] };
+  /** Shown in the Connection dialog; {placeholders} are filled from the info response and {baseUrl}. */
+  connection?: { fields?: [string, string][]; examples?: { label: string; command: string }[] };
 }
 interface Saved {
   port?: number;
@@ -240,11 +242,13 @@ export async function info(x: Mock) {
   const port = portOf(x);
   const localUrl = `http://localhost:${port}`;
   const publicUrl = x.share?.url;
-  if (!x.m.infoPath || x.status !== 'running') return { localUrl, publicUrl };
+  const connection = x.m.connection;
+  if (!x.m.infoPath || x.status !== 'running') return { localUrl, publicUrl, connection };
   const get = (headers: Record<string, string>) => fetch(`http://127.0.0.1:${port}${x.m.infoPath}`, { headers }).then((r) => r.json());
   return {
     localUrl,
     publicUrl,
+    connection,
     local: await get({ 'x-forwarded-host': `localhost:${port}` }),
     public: publicUrl ? await get({ 'x-forwarded-host': new URL(publicUrl).host, 'x-forwarded-proto': 'https' }) : undefined,
   };
