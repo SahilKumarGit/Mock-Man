@@ -1,0 +1,118 @@
+{
+  "profileIdList": [
+    {
+      "id": "6616583",
+      "type": "Profile"
+    },
+    {
+      "id": "370808",
+      "type": "CorporateId"
+    }
+  ],
+  "profileDetails": {
+    "customer": {
+      "personName": [
+        {
+          "givenName": "Krishna",
+          "surname": "Makwana",
+          "nameSuffix": "",
+          "nameType": "Primary",
+          "language": "E"
+        }
+      ],
+      "citizenCountry": {
+        "value": "Australia",
+        "code": "AU"
+      },
+      "birthDate": "1800-01-01",
+      "language": "E",
+      "privateProfile": false
+    },
+    "addresses": {
+      "addressInfo": [
+        {
+          "address": {
+            "isValidated": false,
+            "addressLine": [
+              "Riverside Corporate Park",
+              "4 Julius Avenue",
+              "",
+              ""
+            ],
+            "cityName": "North Ryde",
+            "postalCode": "2113",
+            "state": "NSW",
+            "country": {
+              "value": "AU",
+              "code": "AU"
+            },
+            "language": "EN",
+            "type": "HOME",
+            "typeDescription": "Home Address (Passage test)",
+            "primaryInd": true,
+            "createDateTime": "2026-04-21 09:51:34.0",
+            "creatorId": "B990400A4A13413FBF332EF897B24C",
+            "lastModifyDateTime": "2026-04-21 09:51:34.0",
+            "lastModifierId": "B990400A4A13413FBF332EF897B24C"
+          },
+          "id": "9251421",
+          "type": "HOME"
+        }
+      ],
+      "totalResults": 1
+    },
+    "telephones": {},
+    "emails": {},
+    "uRLs": {
+      "hasMore": false
+    },
+    "profileMemberships": {},
+    "preferenceCollection": {
+      "totalResults": 0
+    },
+    "lastStayInfo": {
+      "lastVisit": "2026-04-22",
+      "lastRoom": "-9913",
+      "lastRate": {
+        "amount": 100,
+        "currencyCode": "USD"
+      }
+    },
+    "profileAccessType": {
+      "hotelId": "OHIPSB02",
+      "sharedLevel": "Property"
+    },
+    "profileRestrictions": {
+      "restricted": false
+    },
+    "taxInfo": {},
+    "profileType": "Guest",
+    "statusCode": "Active",
+    "registeredProperty": "OHIPSB02",
+    "createDateTime": "2026-04-21 04:51:34.0",
+    "creatorId": "B990400A4A13413FBF332EF897B24C",
+    "lastModifyDateTime": "2026-04-21 04:51:34.0",
+    "lastModifierId": "B990400A4A13413FBF332EF897B24C",
+    "markForHistory": false,
+    "showInactiveRoomOwners": false
+  },
+  "profileAllowedActions": [
+    "AltNameChange"
+  ],
+  "links": [
+    {
+      "href": "https://mucu1ua.hospitality-api.us-ashburn-1.ocs.oc-test.com/crm/v1/profiles/6616583",
+      "rel": "self",
+      "templated": false,
+      "method": "PUT",
+      "operationId": "putProfile"
+    },
+    {
+      "href": "https://mucu1ua.hospitality-api.us-ashburn-1.ocs.oc-test.com/crm/v1/profiles",
+      "rel": "self",
+      "templated": false,
+      "method": "POST",
+      "operationId": "postProfile"
+    }
+  ]
+}

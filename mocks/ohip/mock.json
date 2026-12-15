@@ -1,0 +1,22 @@
+{
+  "name": "Oracle OHIP",
+  "description": "OPERA Cloud REST APIs, OAuth tokens and the Streaming API (GraphQL over WebSocket), with event replay and chaos controls.",
+  "build": "npm ci --include=dev --no-audit --no-fund && npm run build",
+  "output": "dist/server.js",
+  "start": ["node", "dist/server.js"],
+  "defaultPort": 3001,
+  "healthPath": "/mock/api/info",
+  "infoPath": "/mock/api/info",
+  "uiPath": "/",
+  "settings": [
+    { "env": "CHAIN_CODE", "label": "Chain code", "default": "OHIPCHAIN" },
+    { "env": "HOTEL_ID", "label": "Hotel id", "default": "OHIPSB02" },
+    { "env": "SEED_COUNT", "label": "Reservations seeded on a fresh database", "default": "25" },
+    { "env": "STRICT_AUTH", "label": "Require credentials", "type": "boolean", "default": "false" }
+  ],
+  "share": {
+    "paths": ["/oauth/", "/rsv/", "/fof/", "/csh/", "/crm/", "/hsk/", "/ent/", "/subscriptions"],
+    "env": { "STRICT_AUTH": "true" },
+    "secrets": ["APP_KEY", "OAUTH_CLIENT_SECRET", "OAUTH_PASSWORD"]
+  }
+}

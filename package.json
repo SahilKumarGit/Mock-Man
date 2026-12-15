@@ -1,0 +1,31 @@
+{
+  "name": "mockman",
+  "version": "0.1.0",
+  "description": "Run local mocks of third-party platforms (Oracle OHIP first) from one dashboard, and share them through Cloudflare",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "mockman": "dist/host.js"
+  },
+  "files": [
+    "dist",
+    "public",
+    "mocks",
+    "!mocks/*/node_modules",
+    "!mocks/*/dist",
+    "mockman.sh"
+  ],
+  "scripts": {
+    "build": "tsc -p .",
+    "prepare": "tsc -p .",
+    "start": "node dist/host.js",
+    "test": "tsc -p . && node --test --test-concurrency=1 test/"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.2"
+  }
+}

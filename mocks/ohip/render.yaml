@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: ohip-mock-utility
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /mock/api/info
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: STRICT_AUTH
+        value: "true"
+      - key: APP_KEY
+        generateValue: true
+      - key: OAUTH_CLIENT_SECRET
+        generateValue: true
+      - key: OAUTH_PASSWORD
+        generateValue: true
+      - key: CHAIN_CODE
+        value: OHIPCHAIN
+      - key: HOTEL_ID
+        value: OHIPSB02
+      - key: SEED_COUNT
+        value: "25"

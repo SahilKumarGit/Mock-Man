@@ -1,0 +1,184 @@
+{
+  "languages": [
+    {
+      "description": {
+        "defaultText": "Arabic",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "AR",
+      "reportDateLanguage": "Arabic",
+      "languageCode": "AR",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Chinese simplified",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "ZH-S",
+      "reportDateLanguage": "SIMPLIFIED CHINESE",
+      "locale": "zh_CN",
+      "localeDescription": "Chinese (Simplified)/China (zh_CN)",
+      "languageCode": "CH",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Dutch",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "NL",
+      "languageCode": "D",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "German",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "DE",
+      "reportDateLanguage": "GERMAN",
+      "localeDescription": "German",
+      "languageCode": "DE",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "English (PT)",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "E",
+      "reportDateLanguage": "ENGLISH",
+      "locale": "en",
+      "localeDescription": "English (en)",
+      "languageCode": "E",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Spanish",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "ES",
+      "reportDateLanguage": "SPANISH",
+      "locale": "es",
+      "localeDescription": "Spanish (es)",
+      "languageCode": "ES",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Arabic",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "AR",
+      "reportDateLanguage": "Arabic",
+      "useAsAlternateLanguage": true,
+      "languageCode": "ESCD",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Arabic",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "AR",
+      "reportDateLanguage": "Arabic",
+      "useAsAlternateLanguage": true,
+      "languageCode": "ESCL1",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "French",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "FR",
+      "languageCode": "F",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "French",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "FR",
+      "reportDateLanguage": "FRENCH",
+      "locale": "fr_FR",
+      "localeDescription": "French/France (fr_FR)",
+      "languageCode": "FR",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Hebrew",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "HE",
+      "reportDateLanguage": "HEBREW",
+      "localeDescription": "Hebrew",
+      "languageCode": "HE",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Italian",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "IT",
+      "reportDateLanguage": "ITALIAN",
+      "locale": "it_IT",
+      "localeDescription": "Italian/Italy (it_IT)",
+      "languageCode": "IT",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Japanese",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "JA",
+      "reportDateLanguage": "JAPANESE",
+      "locale": "ja_JP",
+      "localeDescription": "Japanese/Japan (ja_JP)",
+      "languageCode": "JA",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Polish",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "PL",
+      "reportDateLanguage": "POLISH",
+      "locale": "pl_PL",
+      "localeDescription": "Polish/Poland (pl_PL)",
+      "languageCode": "PL",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Portuguese",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "PT",
+      "reportDateLanguage": "Portugu\u00eas (pt_BR)",
+      "locale": "pt_BR",
+      "languageCode": "PT",
+      "managedBy": "PropertyManaged"
+    },
+    {
+      "description": {
+        "defaultText": "Thai",
+        "translatedTexts": []
+      },
+      "translationLanguageCode": "TH",
+      "reportDateLanguage": "THAI",
+      "locale": "th",
+      "localeDescription": "Thai (th)",
+      "languageCode": "TH",
+      "managedBy": "PropertyManaged"
+    }
+  ],
+  "links": []
+}

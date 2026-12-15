@@ -1,0 +1,72 @@
+{
+  "guestMessages": [
+    {
+      "message": {
+        "messageText": "001 Kate Oracle phoned, please call her back.",
+        "messageDate": "2026-03-16 01:15:00.0",
+        "typeOfMessage": "Tm",
+        "recipient": "Amazon Annual AI meeting",
+        "reservationId": {
+          "id": "418412"
+        },
+        "roomId": "9001",
+        "reservationStatus": "CHECKED IN",
+        "noOfNights": 1,
+        "guestNameId": 1830084,
+        "departureDate": "2026-01-12 18:10:19.0",
+        "arrivalDate": "2026-01-11 23:59:59.0",
+        "confirmationNo": "2894709",
+        "blockCode": "2606AMAZON",
+        "guaranteeCode": "CHECKED IN",
+        "blockId": {
+          "type": "Block",
+          "idContext": "OPERA",
+          "id": "97889"
+        },
+        "roomStatus": "CL",
+        "language": "E"
+      },
+      "delivery": {
+        "deliveryStatus": "Nr"
+      },
+      "id": "64310"
+    },
+    {
+      "message": {
+        "messageText": "Kate Oracle phoned, please call her back.",
+        "messageDate": "2026-03-16 01:15:00.0",
+        "typeOfMessage": "Tm",
+        "recipient": "Amazon Annual AI meeting",
+        "reservationId": {
+          "id": "418412"
+        },
+        "roomId": "9001",
+        "reservationStatus": "CHECKED IN",
+        "noOfNights": 1,
+        "guestNameId": 1830084,
+        "departureDate": "2026-01-12 18:10:19.0",
+        "arrivalDate": "2026-01-11 23:59:59.0",
+        "confirmationNo": "2894709",
+        "blockCode": "2606AMAZON",
+        "guaranteeCode": "CHECKED IN",
+        "blockId": {
+          "type": "Block",
+          "idContext": "OPERA",
+          "id": "97889"
+        },
+        "roomStatus": "CL",
+        "language": "E"
+      },
+      "delivery": {
+        "deliveryStatus": "Nr"
+      },
+      "id": "64309"
+    }
+  ],
+  "totalPages": 1,
+  "offset": 100,
+  "limit": 100,
+  "hasMore": false,
+  "totalResults": 2,
+  "links": []
+}

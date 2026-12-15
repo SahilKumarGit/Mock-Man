@@ -1,0 +1,59 @@
+{
+  "postings": [
+    {
+      "reference": "  Post It No.424753",
+      "postedAmount": {
+        "amount": 5,
+        "currencyCode": "USD"
+      },
+      "price": {
+        "amount": 5,
+        "currencyCode": "USD"
+      },
+      "quantity": 1,
+      "transactionType": "Revenue",
+      "debitAmount": {
+        "amount": 5,
+        "currencyCode": "USD"
+      },
+      "cashierInfo": {
+        "cashierId": 4,
+        "cashierName": "IFCCashier4"
+      },
+      "paidOut": false,
+      "exchange": {
+        "debitAmount": {
+          "amount": 5,
+          "currencyCode": "USD"
+        }
+      },
+      "stampDuty": false,
+      "customCharge": false,
+      "transactionNo": 5268596,
+      "transactionDate": "2026-12-15",
+      "transactionCode": "1003",
+      "transactionAmount": 5,
+      "postingDate": "2026-12-15",
+      "postingTime": {
+        "time": "2026-12-15 11:01:22.0",
+        "timezone": "UTC"
+      },
+      "revenueDate": "2026-12-15",
+      "roundingDifferenceTrx": false,
+      "folioWindowNo": 1,
+      "deferredTax": false
+    }
+  ],
+  "trxCodesInfo": [
+    {
+      "description": "Pet Fee",
+      "transactionGroup": "ACC",
+      "transactionSubGroup": "RMS",
+      "trxServiceType": "S",
+      "transactionCode": "1003",
+      "hotelId": "OHIPSB02",
+      "printTrxReceipt": false,
+      "earnMembershipPoints": false
+    }
+  ]
+}

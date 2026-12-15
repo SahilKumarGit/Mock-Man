@@ -1,0 +1,180 @@
+{
+  "reservationIdList": [
+    {
+      "id": "415915",
+      "type": "Reservation"
+    },
+    {
+      "id": "2874833",
+      "type": "Confirmation",
+      "idExtension": 1
+    }
+  ],
+  "externalReferences": [
+    {
+      "id": "2874833",
+      "idExtension": 1,
+      "idContext": "OPERA"
+    },
+    {
+      "id": "079L7RDFL",
+      "idExtension": 1,
+      "idContext": "CRS"
+    }
+  ],
+  "roomStay": {
+    "arrivalDate": "2026-01-05",
+    "departureDate": "2026-01-12",
+    "originalTimeSpan": {
+      "startDate": "2026-01-05",
+      "endDate": "2026-01-24"
+    },
+    "bookingTimeSpan": {},
+    "expectedTimes": {
+      "reservationExpectedArrivalTime": "2026-01-05 12:14:13.0",
+      "reservationExpectedDepartureTime": "2026-01-12 17:59:50.0"
+    },
+    "adultCount": 1,
+    "childCount": 0,
+    "roomClass": "STD",
+    "roomType": "STA",
+    "numberOfRooms": 1,
+    "roomId": "213",
+    "roomOwnershipType": "Regular",
+    "ratePlanCode": "DAILYBB",
+    "rateAmount": {
+      "amount": 0,
+      "currencyCode": "USD"
+    },
+    "rateSuppressed": false,
+    "fixedRate": true,
+    "guarantee": {
+      "guaranteeCode": "CHECKED IN",
+      "shortDescription": "Checked In"
+    },
+    "marketCode": "LEISURE",
+    "sourceCode": "PHONE",
+    "balance": {
+      "amount": 30822.16,
+      "currencyCode": "USD"
+    },
+    "roomTypeCharged": "STA",
+    "roomNumberLocked": false,
+    "pseudoRoom": false,
+    "backToBack": false,
+    "backToBackSequence": {}
+  },
+  "departureReservationInfo": {},
+  "reservationGuest": {
+    "givenName": "Wayne",
+    "surname": "Zhang",
+    "phoneNumber": "01033335555",
+    "email": "Btest2@email.com",
+    "birthDate": "1981-08-14",
+    "vip": {},
+    "address": {
+      "country": {}
+    },
+    "anonymization": {},
+    "accompanyGuests": [],
+    "guestLastStayInformation": {
+      "lastStayRoom": "306"
+    },
+    "guestRestricted": false,
+    "nameType": "Guest",
+    "id": "1824881",
+    "type": "Profile"
+  },
+  "sharedGuests": [],
+  "attachedProfiles": [],
+  "reservationPaymentMethod": {
+    "paymentCard": {
+      "cardType": "Mc"
+    },
+    "paymentMethod": "MC"
+  },
+  "reservationFolioWindows": [
+    {
+      "payeeInfo": {
+        "payeeName": "Zhang, Wayne"
+      },
+      "balance": {
+        "amount": 30822.16
+      },
+      "paymentMethod": "MC",
+      "folioWindowNo": 1
+    }
+  ],
+  "commissionsInfo": {},
+  "reservationIndicators": [
+    {
+      "indicatorName": "MESSAGE",
+      "count": 2
+    },
+    {
+      "indicatorName": "EXTERNALREFERENCES",
+      "count": 1
+    },
+    {
+      "indicatorName": "COMMENT",
+      "count": 1
+    },
+    {
+      "indicatorName": "PROFILENOTE",
+      "count": 9
+    },
+    {
+      "indicatorName": "HOUSEKEEPINGINSTRUCTIONS"
+    },
+    {
+      "indicatorName": "PACKAGEITEM",
+      "count": 3
+    },
+    {
+      "indicatorName": "HISTORYFUTURE",
+      "count": 9
+    },
+    {
+      "indicatorName": "COMMUNICATION",
+      "count": 11
+    },
+    {
+      "indicatorName": "IDENTIFICATIONS",
+      "count": 1
+    },
+    {
+      "indicatorName": "ASSOCIATEDPROFILES",
+      "count": 1
+    },
+    {
+      "indicatorName": "DAILYDETAILS",
+      "count": 0
+    }
+  ],
+  "roomStatus": "Inspected",
+  "sourceOfSale": {
+    "sourceType": "PMS",
+    "sourceCode": "OHIPSB02"
+  },
+  "waitlist": {},
+  "housekeeping": {
+    "turndownRequested": true
+  },
+  "advanceCheckIn": {
+    "advanceCheckedIn": false
+  },
+  "hotelId": "OHIPSB02",
+  "hotelName": "Partner Shared Sandbox 2",
+  "roomStayReservation": true,
+  "createDateTime": "2026-01-05 12:09:02.0",
+  "lastModifyDateTime": "2026-11-02 01:17:16.0",
+  "reservationStatus": "InHouse",
+  "computedReservationStatus": "PendingCheckout",
+  "walkInIndicator": false,
+  "commissionPayoutTo": "None",
+  "paymentMethod": "MC",
+  "preRegistered": false,
+  "openFolio": false,
+  "allowMobileCheckout": false,
+  "optedForCommunication": false
+}

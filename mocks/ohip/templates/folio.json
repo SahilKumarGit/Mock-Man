@@ -1,0 +1,800 @@
+{
+  "reservationFolioInformation": {
+    "reservationInfo": {
+      "reservationIdList": [
+        {
+          "id": "300968",
+          "type": "Reservation"
+        },
+        {
+          "id": "2707872",
+          "type": "Confirmation"
+        }
+      ],
+      "roomStay": {
+        "arrivalDate": "2025-08-07",
+        "departureDate": "2025-08-07",
+        "originalTimeSpan": {
+          "startDate": "2025-08-07",
+          "endDate": "2025-08-09"
+        },
+        "bookingTimeSpan": {},
+        "expectedTimes": {
+          "reservationExpectedArrivalTime": "2025-08-07 19:47:22.0",
+          "reservationExpectedDepartureTime": "2025-08-07 07:20:00.0"
+        },
+        "adultCount": 1,
+        "childCount": 0,
+        "roomClass": "STD",
+        "roomType": "P1OS",
+        "numberOfRooms": 1,
+        "roomId": "-9911",
+        "roomOwnershipType": "Regular",
+        "ratePlanCode": "PSE",
+        "rateAmount": {
+          "amount": 100,
+          "currencyCode": "USD"
+        },
+        "rateSuppressed": false,
+        "fixedRate": true,
+        "guarantee": {
+          "guaranteeCode": "CHECKED IN",
+          "shortDescription": "Checked In"
+        },
+        "marketCode": "LEISURE",
+        "sourceCode": "PHONE",
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "roomTypeCharged": "ECO",
+        "depositPayments": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "roomNumberLocked": false,
+        "pseudoRoom": false,
+        "backToBackSequence": {},
+        "backToBack": false
+      },
+      "reservationGuest": {
+        "givenName": "Himanshu",
+        "surname": "Sir",
+        "vip": {},
+        "address": {
+          "country": {}
+        },
+        "anonymization": {},
+        "accompanyGuests": [],
+        "externalInfo": {},
+        "guestRestricted": false,
+        "nameType": "Purge",
+        "id": "-100",
+        "type": "Profile"
+      },
+      "sharedGuests": [],
+      "attachedProfiles": [],
+      "reservationPaymentMethod": {
+        "paymentMethod": "CA"
+      },
+      "reservationFolioWindows": [],
+      "reservationIndicators": [
+        {
+          "indicatorName": "COMMENT",
+          "count": 1
+        },
+        {
+          "indicatorName": "STAYREVENUE"
+        },
+        {
+          "indicatorName": "ASSOCIATEDPROFILES",
+          "count": 1
+        },
+        {
+          "indicatorName": "DAILYDETAILS",
+          "count": 0
+        }
+      ],
+      "sourceOfSale": {
+        "sourceType": "PMS",
+        "sourceCode": "OHIPSB02"
+      },
+      "waitlist": {},
+      "taxType": {
+        "code": "VAT",
+        "description": "Value Added Tax",
+        "collectingAgentTax": false,
+        "printAutoAdjust": false
+      },
+      "guestPreferredCurrency": "USD",
+      "turndownInfo": {
+        "allowed": false
+      },
+      "reservationCommunication": {
+        "telephones": {},
+        "emails": {}
+      },
+      "advanceCheckIn": {
+        "advanceCheckedIn": false
+      },
+      "hotelId": "OHIPSB02",
+      "hotelName": "Partner Shared Sandbox 2",
+      "roomStayReservation": true,
+      "createDateTime": "2025-08-07 01:03:47.0",
+      "lastModifyDateTime": "2025-08-07 07:20:27.0",
+      "reservationStatus": "CheckedOut",
+      "computedReservationStatus": "CheckedOut",
+      "walkInIndicator": false,
+      "commissionPayoutTo": "None",
+      "paymentMethod": "CA",
+      "preRegistered": false,
+      "openFolio": false,
+      "allowMobileCheckout": false,
+      "optedForCommunication": false
+    },
+    "folioWindows": [
+      {
+        "revenue": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "payment": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "debitPayment": {
+          "currencyCode": "USD"
+        },
+        "debitBalance": {
+          "currencyCode": "USD"
+        },
+        "paymentMethod": {
+          "authorizationRule": {
+            "code": 2,
+            "amount": {
+              "amount": 100,
+              "currencyCode": "USD"
+            }
+          },
+          "paymentMethod": "CA",
+          "folioView": 1
+        },
+        "payeeInfo": {
+          "payeeId": {
+            "id": "-100",
+            "type": "Profile"
+          },
+          "payeeName": "Purged-Individual",
+          "payeeAddress": {
+            "address": {
+              "country": {}
+            }
+          },
+          "payeeReferenceCurrency": "USD",
+          "payeeInternalFolio": false
+        },
+        "compAccountingInfo": {},
+        "folios": [
+          {
+            "payeeInfo": {
+              "payeeId": {
+                "id": "-100",
+                "type": "Profile"
+              },
+              "payeeName": "Purged-Individual"
+            },
+            "postings": [
+              {
+                "reference": "CA Posting - Window 1 ",
+                "postedAmount": {
+                  "amount": 11,
+                  "currencyCode": "USD"
+                },
+                "price": {
+                  "amount": 11,
+                  "currencyCode": "USD"
+                },
+                "quantity": 1,
+                "transactionType": "Payment",
+                "creditAmount": {
+                  "amount": 11,
+                  "currencyCode": "USD"
+                },
+                "cashierInfo": {
+                  "cashierId": 1,
+                  "cashierName": "CASHIER1"
+                },
+                "paidOut": false,
+                "serviceRecovery": false,
+                "exchange": {
+                  "creditAmount": {
+                    "amount": 11,
+                    "currencyCode": "USD"
+                  }
+                },
+                "stampDuty": false,
+                "transactionNo": 1025909,
+                "transactionDate": "2025-08-07",
+                "transactionCode": "9000",
+                "transactionAmount": 11,
+                "postingDate": "2025-08-07",
+                "postingTime": {
+                  "time": "2025-08-07 12:20:07.0",
+                  "timezone": "UTC"
+                },
+                "revenueDate": "2025-08-07",
+                "roundingDifferenceTrx": false,
+                "awardTransaction": false,
+                "ccSettleRecordExists": false,
+                "holdingLedgerTransaction": false
+              },
+              {
+                "reference": "[NA Room] ",
+                "checkNo": "1025907",
+                "postedAmount": {
+                  "amount": 100,
+                  "currencyCode": "USD"
+                },
+                "price": {
+                  "amount": 100,
+                  "currencyCode": "USD"
+                },
+                "quantity": 1,
+                "transactionType": "Revenue",
+                "debitAmount": {
+                  "amount": 100,
+                  "currencyCode": "USD"
+                },
+                "cashierInfo": {},
+                "paidOut": false,
+                "serviceRecovery": false,
+                "exchange": {
+                  "debitAmount": {
+                    "amount": 100,
+                    "currencyCode": "USD"
+                  }
+                },
+                "stampDuty": false,
+                "transactionNo": 1025907,
+                "transactionDate": "2025-08-07",
+                "transactionCode": "1000",
+                "transactionAmount": 100,
+                "postingDate": "2025-08-07",
+                "postingTime": {
+                  "time": "2025-08-07 12:19:41.0",
+                  "timezone": "UTC"
+                },
+                "revenueDate": "2025-08-07",
+                "roundingDifferenceTrx": false,
+                "awardTransaction": false,
+                "ccSettleRecordExists": false,
+                "holdingLedgerTransaction": false
+              },
+              {
+                "reference": "CA Posting - Window 1 ",
+                "postedAmount": {
+                  "amount": 100,
+                  "currencyCode": "USD"
+                },
+                "price": {
+                  "amount": 100,
+                  "currencyCode": "USD"
+                },
+                "quantity": 1,
+                "transactionType": "Payment",
+                "creditAmount": {
+                  "amount": 100,
+                  "currencyCode": "USD"
+                },
+                "cashierInfo": {
+                  "cashierId": 1,
+                  "cashierName": "CASHIER1"
+                },
+                "paidOut": false,
+                "serviceRecovery": false,
+                "exchange": {
+                  "creditAmount": {
+                    "amount": 100,
+                    "currencyCode": "USD"
+                  }
+                },
+                "stampDuty": false,
+                "transactionNo": 1025180,
+                "transactionDate": "2025-08-07",
+                "transactionCode": "9000",
+                "transactionAmount": 100,
+                "postingDate": "2025-08-07",
+                "postingTime": {
+                  "time": "2025-08-07 09:20:50.0",
+                  "timezone": "UTC"
+                },
+                "revenueDate": "2025-08-07",
+                "roundingDifferenceTrx": false,
+                "awardTransaction": false,
+                "ccSettleRecordExists": false,
+                "holdingLedgerTransaction": false
+              },
+              {
+                "reference": " ",
+                "postedAmount": {
+                  "amount": 4,
+                  "currencyCode": "USD"
+                },
+                "price": {
+                  "amount": 4,
+                  "currencyCode": "USD"
+                },
+                "quantity": 1,
+                "transactionType": "Revenue",
+                "debitAmount": {
+                  "amount": 4,
+                  "currencyCode": "USD"
+                },
+                "cashierInfo": {
+                  "cashierId": 2,
+                  "cashierName": "Cashier2"
+                },
+                "paidOut": false,
+                "serviceRecovery": false,
+                "exchange": {
+                  "debitAmount": {
+                    "amount": 4,
+                    "currencyCode": "USD"
+                  }
+                },
+                "stampDuty": false,
+                "transactionNo": 1024909,
+                "transactionDate": "2025-08-07",
+                "transactionCode": "2800",
+                "transactionAmount": 4,
+                "postingDate": "2025-08-07",
+                "postingTime": {
+                  "time": "2025-08-07 09:58:05.0",
+                  "timezone": "UTC"
+                },
+                "revenueDate": "2025-08-07",
+                "roundingDifferenceTrx": false,
+                "awardTransaction": false,
+                "ccSettleRecordExists": false,
+                "holdingLedgerTransaction": false
+              },
+              {
+                "reference": " ",
+                "postedAmount": {
+                  "amount": 4,
+                  "currencyCode": "USD"
+                },
+                "price": {
+                  "amount": 4,
+                  "currencyCode": "USD"
+                },
+                "quantity": 1,
+                "transactionType": "Revenue",
+                "debitAmount": {
+                  "amount": 4,
+                  "currencyCode": "USD"
+                },
+                "cashierInfo": {
+                  "cashierId": 2,
+                  "cashierName": "Cashier2"
+                },
+                "paidOut": false,
+                "serviceRecovery": false,
+                "exchange": {
+                  "debitAmount": {
+                    "amount": 4,
+                    "currencyCode": "USD"
+                  }
+                },
+                "stampDuty": false,
+                "transactionNo": 1024022,
+                "transactionDate": "2025-08-07",
+                "transactionCode": "2800",
+                "transactionAmount": 4,
+                "postingDate": "2025-08-07",
+                "postingTime": {
+                  "time": "2025-08-07 07:48:03.0",
+                  "timezone": "UTC"
+                },
+                "revenueDate": "2025-08-07",
+                "roundingDifferenceTrx": false,
+                "awardTransaction": false,
+                "ccSettleRecordExists": false,
+                "holdingLedgerTransaction": false
+              },
+              {
+                "reference": " ",
+                "postedAmount": {
+                  "amount": 3,
+                  "currencyCode": "USD"
+                },
+                "price": {
+                  "amount": 3,
+                  "currencyCode": "USD"
+                },
+                "quantity": 1,
+                "transactionType": "Revenue",
+                "debitAmount": {
+                  "amount": 3,
+                  "currencyCode": "USD"
+                },
+                "cashierInfo": {
+                  "cashierId": 2,
+                  "cashierName": "Cashier2"
+                },
+                "paidOut": false,
+                "serviceRecovery": false,
+                "exchange": {
+                  "debitAmount": {
+                    "amount": 3,
+                    "currencyCode": "USD"
+                  }
+                },
+                "stampDuty": false,
+                "transactionNo": 1024005,
+                "transactionDate": "2025-08-07",
+                "transactionCode": "2800",
+                "transactionAmount": 3,
+                "postingDate": "2025-08-07",
+                "postingTime": {
+                  "time": "2025-08-07 06:50:41.0",
+                  "timezone": "UTC"
+                },
+                "revenueDate": "2025-08-07",
+                "roundingDifferenceTrx": false,
+                "awardTransaction": false,
+                "ccSettleRecordExists": false,
+                "holdingLedgerTransaction": false
+              }
+            ],
+            "folioNo": 1386
+          }
+        ],
+        "folioWindowNo": 1,
+        "internalFolioWindowID": "274202",
+        "emptyFolio": true,
+        "emptyWindow": false,
+        "simpleFolio": false,
+        "paymentsOnly": false,
+        "billingSummary": false,
+        "totalPages": 1,
+        "offset": 50,
+        "limit": 50,
+        "totalResults": 6,
+        "confidential": false
+      },
+      {
+        "revenue": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "payment": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "debitPayment": {
+          "currencyCode": "USD"
+        },
+        "debitBalance": {
+          "currencyCode": "USD"
+        },
+        "payeeInfo": {
+          "payeeId": {
+            "id": "-100",
+            "type": "Profile"
+          },
+          "payeeName": "Purged-Individual",
+          "payeeAddress": {
+            "address": {
+              "country": {}
+            }
+          },
+          "payeeReferenceCurrency": "USD",
+          "payeeInternalFolio": false
+        },
+        "compAccountingInfo": {},
+        "folioWindowNo": 2,
+        "emptyFolio": true,
+        "emptyWindow": true,
+        "simpleFolio": false,
+        "paymentsOnly": true,
+        "billingSummary": false,
+        "confidential": false
+      },
+      {
+        "revenue": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "payment": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "debitPayment": {
+          "currencyCode": "USD"
+        },
+        "debitBalance": {
+          "currencyCode": "USD"
+        },
+        "payeeInfo": {
+          "payeeId": {
+            "id": "-100",
+            "type": "Profile"
+          },
+          "payeeName": "Purged-Individual",
+          "payeeAddress": {
+            "address": {
+              "country": {}
+            }
+          },
+          "payeeReferenceCurrency": "USD",
+          "payeeInternalFolio": false
+        },
+        "compAccountingInfo": {},
+        "folioWindowNo": 3,
+        "emptyFolio": true,
+        "emptyWindow": true,
+        "simpleFolio": false,
+        "paymentsOnly": true,
+        "billingSummary": false,
+        "confidential": false
+      },
+      {
+        "revenue": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "payment": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "debitPayment": {
+          "currencyCode": "USD"
+        },
+        "debitBalance": {
+          "currencyCode": "USD"
+        },
+        "payeeInfo": {
+          "payeeId": {
+            "id": "-100",
+            "type": "Profile"
+          },
+          "payeeName": "Purged-Individual",
+          "payeeAddress": {
+            "address": {
+              "country": {}
+            }
+          },
+          "payeeReferenceCurrency": "USD",
+          "payeeInternalFolio": false
+        },
+        "compAccountingInfo": {},
+        "folioWindowNo": 4,
+        "emptyFolio": true,
+        "emptyWindow": true,
+        "simpleFolio": false,
+        "paymentsOnly": true,
+        "billingSummary": false,
+        "confidential": false
+      },
+      {
+        "revenue": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "payment": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "debitPayment": {
+          "currencyCode": "USD"
+        },
+        "debitBalance": {
+          "currencyCode": "USD"
+        },
+        "payeeInfo": {
+          "payeeId": {
+            "id": "-100",
+            "type": "Profile"
+          },
+          "payeeName": "Purged-Individual",
+          "payeeAddress": {
+            "address": {
+              "country": {}
+            }
+          },
+          "payeeReferenceCurrency": "USD",
+          "payeeInternalFolio": false
+        },
+        "compAccountingInfo": {},
+        "folioWindowNo": 5,
+        "emptyFolio": true,
+        "emptyWindow": true,
+        "simpleFolio": false,
+        "paymentsOnly": true,
+        "billingSummary": false,
+        "confidential": false
+      },
+      {
+        "revenue": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "payment": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "debitPayment": {
+          "currencyCode": "USD"
+        },
+        "debitBalance": {
+          "currencyCode": "USD"
+        },
+        "payeeInfo": {
+          "payeeId": {
+            "id": "-100",
+            "type": "Profile"
+          },
+          "payeeName": "Purged-Individual",
+          "payeeAddress": {
+            "address": {
+              "country": {}
+            }
+          },
+          "payeeReferenceCurrency": "USD",
+          "payeeInternalFolio": false
+        },
+        "compAccountingInfo": {},
+        "folioWindowNo": 6,
+        "emptyFolio": true,
+        "emptyWindow": true,
+        "simpleFolio": false,
+        "paymentsOnly": true,
+        "billingSummary": false,
+        "confidential": false
+      },
+      {
+        "revenue": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "payment": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "debitPayment": {
+          "currencyCode": "USD"
+        },
+        "debitBalance": {
+          "currencyCode": "USD"
+        },
+        "payeeInfo": {
+          "payeeId": {
+            "id": "-100",
+            "type": "Profile"
+          },
+          "payeeName": "Purged-Individual",
+          "payeeAddress": {
+            "address": {
+              "country": {}
+            }
+          },
+          "payeeReferenceCurrency": "USD",
+          "payeeInternalFolio": false
+        },
+        "compAccountingInfo": {},
+        "folioWindowNo": 7,
+        "emptyFolio": true,
+        "emptyWindow": true,
+        "simpleFolio": false,
+        "paymentsOnly": true,
+        "billingSummary": false,
+        "confidential": false
+      },
+      {
+        "revenue": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "payment": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "balance": {
+          "amount": 0,
+          "currencyCode": "USD"
+        },
+        "debitPayment": {
+          "currencyCode": "USD"
+        },
+        "debitBalance": {
+          "currencyCode": "USD"
+        },
+        "payeeInfo": {
+          "payeeId": {
+            "id": "-100",
+            "type": "Profile"
+          },
+          "payeeName": "Purged-Individual",
+          "payeeAddress": {
+            "address": {
+              "country": {}
+            }
+          },
+          "payeeReferenceCurrency": "USD",
+          "payeeInternalFolio": false
+        },
+        "compAccountingInfo": {},
+        "folioWindowNo": 8,
+        "emptyFolio": true,
+        "emptyWindow": true,
+        "simpleFolio": false,
+        "paymentsOnly": true,
+        "billingSummary": false,
+        "confidential": false
+      }
+    ],
+    "stampDutyExists": false
+  },
+  "trxCodesInfo": [
+    {
+      "description": "Coffee Shop Food",
+      "transactionGroup": "FNB",
+      "transactionSubGroup": "FOD",
+      "trxServiceType": "S",
+      "transactionCode": "2800",
+      "hotelId": "OHIPSB02",
+      "printTrxReceipt": false,
+      "earnMembershipPoints": false
+    },
+    {
+      "description": "Cash",
+      "transactionGroup": "PAY",
+      "transactionSubGroup": "CHP",
+      "trxServiceType": "S",
+      "transactionCode": "9000",
+      "hotelId": "OHIPSB02",
+      "printTrxReceipt": false,
+      "earnMembershipPoints": false
+    },
+    {
+      "description": "Room Charge Excluding Taxes 1",
+      "transactionGroup": "ACC",
+      "transactionSubGroup": "RMS",
+      "trxServiceType": "S",
+      "transactionCode": "1000",
+      "hotelId": "OHIPSB02",
+      "printTrxReceipt": true,
+      "earnMembershipPoints": true
+    }
+  ],
+  "links": []
+}

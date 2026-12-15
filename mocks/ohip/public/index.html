@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OHIP Mock Utility</title>
+<link rel="icon" href="data:," />
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #1d2330; --muted: #667085; --line: #e3e6eb;
+    --accent: #c74634; --accent-ink: #fff; --ok: #1f7a4d; --warn: #b26b00; --bad: #b42318; --info: #175cd3;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; background: #202634; color: #fff; flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  header .meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #c9cfdb; }
+  header .meta b { color: #fff; font-weight: 600; }
+  header .spacer { flex: 1; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #888; margin-right: 4px; vertical-align: middle; }
+  .dot.on { background: #3ccf7f; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; padding: 12px; height: calc(100vh - 50px); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; display: flex; flex-direction: column; min-height: 0; }
+  nav.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 8px; }
+  nav.tabs button { border: 0; background: none; padding: 10px 12px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; font: inherit; }
+  nav.tabs button.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab { display: none; padding: 12px; overflow: auto; flex: 1; min-height: 0; }
+  .tab.active { display: block; }
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .toolbar .grow { flex: 1; }
+  button.btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; color: var(--ink); }
+  button.btn:hover { border-color: #b8bec9; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.primary:hover { filter: brightness(1.05); border-color: var(--accent); }
+  button.sm { padding: 2px 7px; font-size: 12px; }
+  button.danger { color: var(--bad); }
+  input, select, textarea { font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  textarea { font-family: var(--mono); font-size: 12px; width: 100%; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; position: sticky; top: 0; background: #fff; }
+  td.actions { white-space: normal; }
+  td.actions button { margin: 1px; }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #eef0f4; color: var(--muted); }
+  .b-Reserved, .b-DueIn { background: #e8f0fe; color: var(--info); }
+  .b-InHouse, .b-DueOut { background: #e6f4ec; color: var(--ok); }
+  .b-CheckedOut { background: #eef0f4; color: #475467; }
+  .b-Cancelled { background: #fdecea; color: var(--bad); }
+  .b-adv { background: #fff4e0; color: var(--warn); }
+  .muted { color: var(--muted); }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; }
+  label.f { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+  label.f input, label.f select { color: var(--ink); }
+  label.chk { display: flex; align-items: center; gap: 6px; }
+  dialog { border: 1px solid var(--line); border-radius: 10px; padding: 0; width: 560px; max-width: 95vw; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+  dialog::backdrop { background: rgba(20, 24, 34, .35); }
+  dialog form { padding: 16px; }
+  dialog h3 { margin: 0 0 12px; font-size: 15px; }
+  dialog .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .section { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .section h4 { margin: 0 0 10px; font-size: 13px; }
+  .jobs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .job { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  .bar { flex: 1; height: 6px; background: #eef0f4; border-radius: 3px; overflow: hidden; max-width: 240px; }
+  .bar > div { height: 100%; background: var(--accent); }
+  /* event log */
+  .log-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .log-head h2 { font-size: 13px; margin: 0; }
+  .log { overflow: auto; flex: 1; min-height: 0; font-size: 12px; }
+  .ev { padding: 6px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .ev:hover { background: #fafbfc; }
+  .ev .top { display: flex; gap: 8px; align-items: baseline; }
+  .ev .name { font-weight: 600; white-space: nowrap; }
+  .ev .top .badge { white-space: nowrap; }
+  .ev .off { font-family: var(--mono); color: var(--muted); min-width: 46px; }
+  .ev pre { margin: 6px 0 0; font-size: 11px; background: #f6f7f9; padding: 6px; border-radius: 6px; overflow: auto; max-height: 300px; display: none; }
+  .ev.open pre { display: block; }
+  .ev .chg { color: var(--muted); font-size: 11px; margin-left: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chaosline { padding: 3px 12px; font-size: 11px; color: var(--warn); background: #fffaf0; border-bottom: 1px solid var(--line); }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .stats b { color: var(--ink); }
+  #toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #202634; color: #fff; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 80vw; }
+  #toast.show { opacity: 1; }
+  #toast.err { background: var(--bad); }
+  .pager { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+  code.blk { display: block; white-space: pre-wrap; word-break: break-all; background: #f6f7f9; padding: 8px; border-radius: 6px; font-family: var(--mono); font-size: 12px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; height: auto; } .panel { max-height: none; } .log { max-height: 60vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>OHIP Mock Utility</h1>
+  <div class="meta">
+    <span>Hotel <b id="h-hotel">…</b></span>
+    <span>Chain <b id="h-chain">…</b></span>
+    <span>Business date <b id="h-bd">…</b> <button class="btn sm" id="btn-bd" title="Change business date">✎</button></span>
+    <span><span class="dot" id="h-dot"></span>Consumers <b id="h-consumers">0</b></span>
+    <span>Latest offset <b id="h-offset">–</b></span>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn sm" id="btn-reset">Reset data…</button>
+</header>
+
+<main>
+  <section class="panel">
+    <nav class="tabs" id="tabs">
+      <button data-tab="res" class="active">Reservations</button>
+      <button data-tab="prof">Profiles</button>
+      <button data-tab="msg">Guest messages</button>
+      <button data-tab="events">Events</button>
+      <button data-tab="stream">Stream &amp; chaos</button>
+      <button data-tab="manual">Manual event</button>
+    </nav>
+
+    <!-- Reservations -->
+    <div class="tab active" id="tab-res">
+      <div class="jobs" id="jobs"></div>
+      <div class="toolbar">
+        <button class="btn primary" id="btn-bulk">Create reservations</button>
+        <button class="btn" id="btn-new-res">New reservation</button>
+        <select id="res-filter">
+          <option value="">All statuses</option>
+          <option>Reserved</option><option>DueIn</option><option>InHouse</option><option>DueOut</option><option>CheckedOut</option><option>Cancelled</option>
+        </select>
+        <input id="res-search" placeholder="Search id, conf, name, room" style="width:170px" />
+        <span class="grow"></span>
+        <span class="muted" id="sel-count">0 selected</span>
+        <button class="btn sm" id="btn-sel-matching" title="Select every reservation that matches the status filter and search, on all pages">Select all matching</button>
+        <button class="btn sm" id="btn-sel-clear">Clear</button>
+        <select id="bulk-act">
+          <option value="">Action on selected…</option>
+          <option value="advanceCheckIn">Advance check-in</option>
+          <option value="reverseAdvanceCheckIn">Reverse advance check-in</option>
+          <option value="checkIn">Check in</option>
+          <option value="reverseCheckIn">Reverse check-in</option>
+          <option value="checkOut">Check out</option>
+          <option value="reverseCheckOut">Reverse check-out</option>
+          <option value="cancel">Cancel</option>
+          <option value="newGuestMessage">New guest message</option>
+        </select>
+        <input id="bulk-int" type="number" min="0" value="0" style="width:80px" title="Interval between items (ms)" />
+        <span class="muted">ms</span>
+        <button class="btn" id="btn-bulk-run">Run</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th><input type="checkbox" id="sel-all" /></th><th>Id</th><th>Conf #</th><th>Guest</th><th>Arrival</th><th>Departure</th><th>Room</th><th>Type</th><th>Status</th><th>Msgs</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="res-body"></tbody>
+      </table>
+      <div class="pager" id="res-pager"></div>
+    </div>
+
+    <!-- Profiles -->
+    <div class="tab" id="tab-prof">
+      <div class="toolbar">
+        <button class="btn primary" id="btn-new-prof">New profile</button>
+        <input id="prof-search" placeholder="Search id, name, email" />
+      </div>
+      <table>
+        <thead><tr><th>Id</th><th>Name</th><th>Email</th><th>Phone</th><th>City</th><th>Country</th><th>VIP</th><th>Modified</th><th>Actions</th></tr></thead>
+        <tbody id="prof-body"></tbody>
+      </table>
+      <div class="pager" id="prof-pager"></div>
+    </div>
+
+    <!-- Guest messages -->
+    <div class="tab" id="tab-msg">
+      <div class="toolbar">
+        <button class="btn primary" id="btn-new-msg">New guest message</button>
+      </div>
+      <table>
+        <thead><tr><th>Id</th><th>Reservation</th><th>Room</th><th>Recipient</th><th>Text</th><th>Type</th><th>Delivery</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="msg-body"></tbody>
+      </table>
+    </div>
+
+    <!-- Events history + play -->
+    <div class="tab" id="tab-events">
+      <p class="muted" style="margin-top:0">Every event sent so far. <b>▶ Play</b> sends the event to the stream again as a new event: it gets a new offset and timestamp, with the same eventName, primaryKey and detail. Reservation and profile data is not changed.</p>
+      <div class="jobs" id="ev-jobs"></div>
+      <div class="toolbar">
+        <select id="ev-module"><option value="">All modules</option></select>
+        <select id="ev-name"><option value="">All events</option></select>
+        <input id="ev-search" placeholder="Primary key, offset or value" style="width:190px" />
+        <label class="chk" title="Re-send with the original uniqueEventId, as an OHIP redelivery would. Use it to test duplicate handling."><input type="checkbox" id="ev-keepid" /> Keep original uniqueEventId</label>
+      </div>
+      <div class="toolbar">
+        <span class="muted" id="ev-sel-count">0 selected</span>
+        <button class="btn sm" id="ev-sel-shown">Select all shown</button>
+        <button class="btn sm" id="ev-sel-clear">Clear</button>
+        <span class="grow"></span>
+        <input id="ev-int" type="number" min="0" value="500" style="width:80px" title="Interval between events (ms)" /> <span class="muted">ms</span>
+        <button class="btn primary" id="ev-play-sel">▶ Play selected</button>
+        <button class="btn" id="ev-play-shown">▶ Play all shown</button>
+      </div>
+      <table>
+        <thead><tr><th><input type="checkbox" id="ev-sel-page" /></th><th>Offset</th><th>Time (UTC)</th><th>Module</th><th>Event</th><th>Primary key</th><th>Changes</th><th>Replay of</th><th>Actions</th></tr></thead>
+        <tbody id="ev-body"></tbody>
+      </table>
+      <div class="pager" id="ev-pager"></div>
+    </div>
+
+    <!-- Stream & chaos -->
+    <div class="tab" id="tab-stream">
+      <div class="section">
+        <h4>Credentials</h4>
+        <div class="toolbar">
+          <label class="chk"><input type="checkbox" id="a-required" /> <b>Require credentials</b> (OAuth token + x-app-key on REST, token + hashed key on the stream)</label>
+          <span class="grow"></span>
+          <label class="muted">Token lifetime <input id="a-ttl" type="number" min="5" style="width:90px" /> s</label>
+          <button class="btn sm" id="a-apply">Apply</button>
+        </div>
+        <table>
+          <tbody id="a-creds"></tbody>
+        </table>
+        <div class="toolbar" style="margin-top:10px">
+          <button class="btn" id="a-token">Generate token</button>
+          <button class="btn danger" id="a-revoke" title="Invalidates every token issued so far and disconnects stream consumers">Revoke all tokens</button>
+        </div>
+        <textarea id="a-token-out" rows="3" readonly style="display:none" onclick="this.select()"></textarea>
+        <details style="margin-top:8px"><summary class="muted">Example token requests (same as the Postman collection)</summary>
+          <code class="blk" id="a-curl"></code>
+        </details>
+      </div>
+      <div class="section">
+        <h4>Connect your product</h4>
+        <div class="grid2">
+          <label class="f">WebSocket URL<input id="s-url" readonly class="mono" /></label>
+          <label class="f">Subprotocol<input value="graphql-transport-ws" readonly class="mono" /></label>
+          <label class="f">App key (hashed with SHA-256 into ?key=)<input id="s-key" readonly class="mono" /></label>
+          <label class="f">connection_init payload<input value='{"Authorization":"Bearer <access_token>"}' readonly class="mono" /></label>
+        </div>
+        <p class="muted" id="s-notes"></p>
+        <label class="f">Example subscription</label>
+        <code class="blk" id="s-query"></code>
+      </div>
+      <div class="section">
+        <h4>Connected consumers</h4>
+        <table>
+          <thead><tr><th>Conn</th><th>Remote</th><th>Auth</th><th>connection_init keys</th><th>Subscriptions</th><th>Last offset</th><th>Received</th></tr></thead>
+          <tbody id="cons-body"></tbody>
+        </table>
+        <div class="toolbar" style="margin-top:10px">
+          <select id="dc-code">
+            <option value="1000">1000 Normal Close</option>
+            <option value="4401">4401 Unauthorized</option>
+            <option value="4403">4403 Forbidden</option>
+            <option value="4409">4409 Too Many Requests</option>
+            <option value="4500">4500 Internal error</option>
+            <option value="4504">4504 Service Timeout</option>
+          </select>
+          <button class="btn" id="btn-dc">Disconnect all</button>
+          <span class="grow"></span>
+          <input id="outage-s" type="number" value="30" min="1" style="width:70px" /> <span class="muted">s</span>
+          <button class="btn danger" id="btn-outage">Simulate outage (4504)</button>
+          <span class="muted" id="outage-left"></span>
+        </div>
+      </div>
+      <div class="section">
+        <h4>Chaos (applies to live delivery only; replay by offset is always clean)</h4>
+        <div class="grid2" id="chaos-form">
+          <div><label class="chk"><input type="checkbox" data-c="drop.enabled" /> Drop events</label>
+            <label class="f">Probability (0–1)<input type="number" step="0.05" min="0" max="1" data-c="drop.rate" /></label></div>
+          <div><label class="chk"><input type="checkbox" data-c="duplicate.enabled" /> Duplicate events</label>
+            <label class="f">Probability (0–1)<input type="number" step="0.05" min="0" max="1" data-c="duplicate.rate" /></label></div>
+          <div><label class="chk"><input type="checkbox" data-c="delay.enabled" /> Delay events</label>
+            <div class="grid2"><label class="f">Delay ms<input type="number" min="0" data-c="delay.ms" /></label><label class="f">± Jitter ms<input type="number" min="0" data-c="delay.jitterMs" /></label></div></div>
+          <div><label class="chk"><input type="checkbox" data-c="reorder.enabled" /> Reorder events</label>
+            <label class="f">Shuffle window (events)<input type="number" min="2" data-c="reorder.window" /></label></div>
+          <div><label class="chk"><input type="checkbox" data-c="paused" /> Pause stream (hold events, release on un-pause)</label></div>
+        </div>
+        <div class="toolbar" style="margin-top:10px"><button class="btn primary" id="btn-chaos">Apply</button><button class="btn" id="btn-chaos-off">Turn all off</button></div>
+      </div>
+    </div>
+
+    <!-- Manual event -->
+    <div class="tab" id="tab-manual">
+      <p class="muted">Publishes an event straight to the stream without changing any data, for edge cases your product must tolerate.</p>
+      <div class="grid2">
+        <label class="f">moduleName<input id="m-module" value="RESERVATION" list="dl-modules" /></label>
+        <label class="f">eventName<input id="m-event" value="UPDATE RESERVATION" list="dl-events" /></label>
+        <label class="f">primaryKey<input id="m-pk" /></label>
+        <label class="f">hotelId<input id="m-hotel" /></label>
+      </div>
+      <label class="f" style="margin-top:8px">detail (JSON array)<textarea id="m-detail" rows="10">[
+  { "elementName": "ADULTS", "oldValue": "1", "newValue": "2" }
+]</textarea></label>
+      <div class="toolbar" style="margin-top:8px">
+        <button class="btn primary" id="btn-fire">Fire event</button>
+        <button class="btn" id="btn-copy-last">Copy last event from log</button>
+      </div>
+      <datalist id="dl-modules"><option>RESERVATION</option><option>PROFILE</option><option>Reservation</option><option>Profile</option></datalist>
+      <datalist id="dl-events">
+        <option>NEW RESERVATION</option><option>UPDATE RESERVATION</option><option>CANCEL</option><option>ADVANCE CHECK IN</option><option>REVERSE ADVANCE CHECK IN</option><option>CHECK IN</option><option>REVERSE CHECK IN</option><option>CHECK OUT</option><option>REVERSE CHECK OUT</option><option>NEW GUEST MESSAGE</option><option>UPDATE GUEST MESSAGE</option><option>DELETE GUEST MESSAGE</option><option>NEW PROFILE</option><option>UPDATE PROFILE</option><option>DELETE PROFILE</option>
+      </datalist>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="log-head">
+      <h2>Event log</h2>
+      <input id="log-filter" placeholder="Filter (name, key, offset)" style="flex:1" />
+      <button class="btn sm" id="btn-log-clear" title="Clear the view (the server keeps events for replay)">Clear view</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="log" id="log"></div>
+  </aside>
+</main>
+
+<!-- Dialogs -->
+<dialog id="dlg-bulk"><form method="dialog">
+  <h3>Create reservations</h3>
+  <div class="grid3">
+    <label class="f">Total reservations<input name="count" type="number" min="1" max="10000" value="10" required /></label>
+    <label class="f">Interval (ms)<input name="intervalMs" type="number" min="0" value="500" /></label>
+    <label class="f">Adults<input name="adults" type="number" min="1" max="6" placeholder="random" /></label>
+  </div>
+  <div class="grid2" style="margin-top:8px">
+    <label class="f">Arrival from<input name="arrivalFrom" type="date" required /></label>
+    <label class="f">Arrival to<input name="arrivalTo" type="date" required /></label>
+    <label class="f">Departure from (optional)<input name="departureFrom" type="date" /></label>
+    <label class="f">Departure to (optional)<input name="departureTo" type="date" /></label>
+    <label class="f">Min nights (if no departure range)<input name="minNights" type="number" min="0" value="1" /></label>
+    <label class="f">Max nights<input name="maxNights" type="number" min="0" value="3" /></label>
+    <label class="f">Room type<select name="roomType"><option value="">Random</option><option>STA</option><option>DLX</option><option>STE</option><option>PRS</option></select></label>
+    <label class="f">Rate code<select name="ratePlanCode"><option value="">Random</option><option>BAR</option><option>DAILYBB</option><option>AAA</option><option>CORP</option></select></label>
+    <label class="f">Guest profile<select name="profileMode"><option value="new">New profile per reservation (emits NEW PROFILE)</option><option value="newSilent">New profile, no profile event</option><option value="existing">Existing profile id</option></select></label>
+    <label class="f">Existing profile id<input name="profileId" placeholder="e.g. 500001" /></label>
+    <label class="f">Then<select name="then"><option value="">Nothing</option><option value="advanceCheckIn">Advance check-in</option><option value="checkIn">Check in</option></select></label>
+  </div>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Create</button></div>
+</form></dialog>
+
+<dialog id="dlg-res"><form method="dialog">
+  <h3 id="dlg-res-title">Reservation</h3>
+  <div class="grid2">
+    <label class="f">Arrival<input name="arrivalDate" type="date" /></label>
+    <label class="f">Departure<input name="departureDate" type="date" /></label>
+    <label class="f">Room type<select name="roomType"><option>STA</option><option>DLX</option><option>STE</option><option>PRS</option></select></label>
+    <label class="f">Room number<input name="roomId" placeholder="assigned at check-in" /></label>
+    <label class="f">Rate code<select name="ratePlanCode"><option>BAR</option><option>DAILYBB</option><option>AAA</option><option>CORP</option></select></label>
+    <label class="f">Rate amount<input name="rateAmount" type="number" min="0" step="0.01" /></label>
+    <label class="f">Adults<input name="adults" type="number" min="1" /></label>
+    <label class="f">Children<input name="children" type="number" min="0" /></label>
+    <label class="f">Market code<select name="marketCode"><option>LEISURE</option><option>CORPORATE</option><option>GROUP</option></select></label>
+    <label class="f">Payment method<select name="paymentMethod"><option>CA</option><option>MC</option><option>VA</option><option>AX</option></select></label>
+    <label class="f" id="res-prof-wrap">Profile id (blank = new profile)<input name="profileId" /></label>
+    <label class="f">Special request<input name="specialRequest" /></label>
+  </div>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="dlg-prof"><form method="dialog">
+  <h3 id="dlg-prof-title">Profile</h3>
+  <div class="grid2">
+    <label class="f">First name<input name="givenName" /></label>
+    <label class="f">Last name<input name="surname" /></label>
+    <label class="f">Email<input name="email" /></label>
+    <label class="f">Phone<input name="phone" /></label>
+    <label class="f">Address<input name="addressLine" /></label>
+    <label class="f">City<input name="city" /></label>
+    <label class="f">State<input name="state" /></label>
+    <label class="f">Postal code<input name="postalCode" /></label>
+    <label class="f">Country (ISO)<input name="country" /></label>
+    <label class="f">Nationality<input name="nationality" /></label>
+    <label class="f">Language<input name="language" /></label>
+    <label class="f">Birth date<input name="birthDate" type="date" /></label>
+    <label class="f">VIP code<input name="vip" /></label>
+  </div>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></div>
+</form></dialog>
+
+<dialog id="dlg-msg"><form method="dialog">
+  <h3 id="dlg-msg-title">Guest message</h3>
+  <div class="grid2">
+    <label class="f" id="msg-res-wrap">Reservation id<input name="reservationId" list="dl-inhouse" /></label>
+    <label class="f">Type<select name="typeOfMessage"><option value="Tm">Tm (text message)</option><option value="Pm">Pm (phone message)</option><option value="Fx">Fx (fax)</option></select></label>
+    <label class="f">Recipient<input name="recipient" placeholder="defaults to guest name" /></label>
+    <label class="f">Delivery status<select name="deliveryStatus"><option value="Nr">Nr (not received)</option><option value="Mr">Mr (received)</option></select></label>
+  </div>
+  <label class="f" style="margin-top:8px">Message text<textarea name="text" rows="3" style="font-family:inherit"></textarea></label>
+  <datalist id="dl-inhouse"></datalist>
+  <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></div>
+</form></dialog>
+
+<div id="toast"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = null; // last state
+const selected = new Set();
+const pages = { res: 0, prof: 0, ev: 0 };
+const PAGE = 100;
+
+function toast(msg, err = false) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => (t.className = ''), err ? 5000 : 2200);
+}
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await r.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new Error(data?.title || r.statusText);
+  return data;
+}
+const run = (p, okMsg) => p.then((d) => { if (okMsg) toast(okMsg); return d; }).catch((e) => { toast(e.message, true); throw e; });
+
+// ---------------- tabs ----------------
+$('#tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-tab]');
+  if (!b) return;
+  $$('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  $$('.tab').forEach((x) => x.classList.toggle('active', x.id === 'tab-' + b.dataset.tab));
+});
+
+// ---------------- state ----------------
+let loading = false, again = false;
+async function refresh() {
+  if (loading) { again = true; return; }
+  loading = true;
+  try { S = await api('GET', '/mock/api/state'); render(); } catch (e) { console.error(e); }
+  loading = false;
+  if (again) { again = false; refresh(); }
+}
+
+function render() {
+  const i = S.info;
+  $('#h-hotel').textContent = i.hotelId;
+  $('#h-chain').textContent = i.chainCode;
+  $('#h-bd').textContent = i.businessDate;
+  $('#h-consumers').textContent = S.consumers.length;
+  $('#h-dot').classList.toggle('on', S.consumers.some((c) => c.subscriptions.length));
+  $('#h-offset').textContent = S.latestOffset ?? '–';
+  renderJobs(); renderRes(); renderProf(); renderMsg(); renderStream(); renderStats();
+}
+
+function renderJobs() {
+  const html = S.jobs.filter((j) => j.status === 'running' || Date.now() - Date.parse(j.startedAt.replace(' ', 'T') + 'Z') < 60000).slice(0, 5).map((j) => `
+    <div class="job"><b>${esc(j.label)}</b><div class="bar"><div style="width:${(100 * (j.done + j.failed)) / j.total}%"></div></div>
+    <span>${j.done}/${j.total}${j.failed ? ` · <span style="color:var(--bad)" title="${esc(j.errors.join('\n'))}">${j.failed} failed</span>` : ''}</span>
+    <span class="muted">${j.status}</span>${j.status === 'running' ? `<button class="btn sm" data-job="${j.id}">Stop</button>` : ''}</div>`).join('');
+  $('#jobs').innerHTML = html;
+  $('#ev-jobs').innerHTML = html;
+}
+$('#ev-jobs').addEventListener('click', (e) => { const id = e.target.dataset.job; if (id) run(api('POST', `/mock/api/jobs/${id}/cancel`), 'Stopped'); });
+$('#jobs').addEventListener('click', (e) => { const id = e.target.dataset.job; if (id) run(api('POST', `/mock/api/jobs/${id}/cancel`), 'Stopped'); });
+
+function resActions(r) {
+  const b = (a, label, cls = '') => `<button class="btn sm ${cls}" data-act="${a}" data-id="${r.id}">${label}</button>`;
+  const out = [];
+  if (r.status === 'Reserved') {
+    out.push(b('edit', 'Edit'));
+    out.push(r.advanceCheckedIn ? b('reverseAdvanceCheckIn', 'Rev adv CI') : b('advanceCheckIn', 'Adv CI'));
+    out.push(b('checkIn', 'Check in'), b('cancel', 'Cancel', 'danger'));
+  } else if (r.status === 'InHouse') {
+    out.push(b('edit', 'Edit'), b('checkOut', 'Check out'), b('reverseCheckIn', 'Rev CI'));
+  } else if (r.status === 'CheckedOut') {
+    out.push(b('reverseCheckOut', 'Rev CO'));
+  }
+  if (r.status !== 'Cancelled') out.push(b('msg', '+ Msg'));
+  return out.join('');
+}
+
+function filteredRes() {
+  const f = $('#res-filter').value, q = $('#res-search').value.trim().toLowerCase();
+  let list = S.reservations;
+  if (f) list = list.filter((r) => r.status === f || r.computedStatus === f);
+  if (q) list = list.filter((r) => [r.id, r.confirmationNo, r.guestName, r.roomId, r.profileId].some((v) => String(v).toLowerCase().includes(q)));
+  return list;
+}
+function renderRes() {
+  const list = filteredRes();
+  const pageCount = Math.max(1, Math.ceil(list.length / PAGE));
+  pages.res = Math.min(pages.res, pageCount - 1);
+  const rows = list.slice(pages.res * PAGE, pages.res * PAGE + PAGE);
+  $('#res-body').innerHTML = rows.map((r) => `<tr>
+    <td><input type="checkbox" data-sel="${r.id}" ${selected.has(r.id) ? 'checked' : ''}/></td>
+    <td class="mono">${r.id}</td><td class="mono">${r.confirmationNo}</td>
+    <td>${esc(r.guestName)} <span class="muted mono">${r.profileId}</span></td>
+    <td>${r.arrivalDate}</td><td>${r.departureDate}</td><td class="mono">${r.roomId || '<span class="muted">–</span>'}</td><td>${r.roomType}</td>
+    <td><span class="badge b-${r.computedStatus}">${r.computedStatus}</span>${r.advanceCheckedIn ? ' <span class="badge b-adv">ADV</span>' : ''}</td>
+    <td>${r.messageCount || ''}</td>
+    <td class="actions">${resActions(r)}</td></tr>`).join('') || `<tr><td colspan="11" class="muted">No reservations</td></tr>`;
+  pager('#res-pager', 'res', list.length, pageCount);
+  $('#sel-count').textContent = `${selected.size} selected`;
+  $('#sel-all').checked = rows.length > 0 && rows.every((r) => selected.has(r.id));
+  $('#dl-inhouse').innerHTML = S.reservations.filter((r) => r.status !== 'Cancelled').slice(0, 300).map((r) => `<option value="${r.id}">${esc(r.guestName)} · ${r.roomId || 'no room'} · ${r.status}</option>`).join('');
+}
+
+function pager(sel, key, total, pageCount) {
+  $(sel).innerHTML = pageCount > 1 ? `<button class="btn sm" data-pg="${key}" data-d="-1">‹</button> page ${pages[key] + 1} / ${pageCount} <button class="btn sm" data-pg="${key}" data-d="1">›</button> <span class="muted">${total} rows</span>` : `<span class="muted">${total} rows</span>`;
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pg]');
+  if (!b) return;
+  pages[b.dataset.pg] = Math.max(0, pages[b.dataset.pg] + Number(b.dataset.d));
+  render();
+});
+
+$('#res-filter').onchange = () => { pages.res = 0; renderRes(); };
+$('#res-search').oninput = () => { pages.res = 0; renderRes(); };
+$('#res-body').addEventListener('change', (e) => {
+  const id = e.target.dataset.sel;
+  if (!id) return;
+  e.target.checked ? selected.add(id) : selected.delete(id);
+  $('#sel-count').textContent = `${selected.size} selected`;
+});
+$('#btn-sel-matching').onclick = () => { filteredRes().forEach((r) => selected.add(r.id)); renderRes(); };
+$('#btn-sel-clear').onclick = () => { selected.clear(); renderRes(); };
+$('#sel-all').onchange = (e) => {
+  $$('#res-body [data-sel]').forEach((c) => { c.checked = e.target.checked; e.target.checked ? selected.add(c.dataset.sel) : selected.delete(c.dataset.sel); });
+  $('#sel-count').textContent = `${selected.size} selected`;
+};
+
+$('#res-body').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const { act, id } = b.dataset;
+  const r = S.reservations.find((x) => x.id === id);
+  if (act === 'edit') return editRes(r);
+  if (act === 'msg') return editMsg(null, id);
+  let body = {};
+  if (act === 'cancel' && !confirm(`Cancel reservation ${id}?`)) return;
+  if (act === 'checkIn') {
+    const room = prompt('Room number (blank = auto-assign)', r.roomId || '');
+    if (room === null) return;
+    body = { roomId: room.trim() };
+  }
+  run(api('POST', `/mock/api/reservations/${id}/${act}`, body), `${act} ✓ ${id}`);
+});
+
+$('#btn-bulk-run').onclick = () => {
+  const action = $('#bulk-act').value;
+  if (!action) return toast('Choose an action', true);
+  if (!selected.size) return toast('Select reservations first', true);
+  let body = {};
+  if (action === 'newGuestMessage') {
+    const text = prompt('Message text', 'Please contact the front desk.');
+    if (text === null) return;
+    body = { text };
+  }
+  run(api('POST', '/mock/api/bulk-action', { ids: [...selected], action, intervalMs: Number($('#bulk-int').value) || 0, body }), `Started ${action} on ${selected.size}`).then(() => { selected.clear(); renderRes(); });
+};
+
+// ---------------- dialogs ----------------
+function openForm(dlg, values, onOk) {
+  const form = $('form', dlg);
+  form.reset();
+  for (const [k, v] of Object.entries(values || {})) if (form.elements[k] && v !== undefined && v !== null) form.elements[k].value = v;
+  dlg.onclose = () => {
+    if (dlg.returnValue !== 'ok') return;
+    const data = Object.fromEntries(new FormData(form));
+    onOk(data);
+  };
+  dlg.showModal();
+}
+
+const today = () => S.info.businessDate;
+const plusDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+
+$('#btn-bulk').onclick = () => openForm($('#dlg-bulk'), { arrivalFrom: today(), arrivalTo: plusDays(today(), 3) }, (d) => {
+  for (const k of Object.keys(d)) if (d[k] === '') delete d[k];
+  run(api('POST', '/mock/api/reservations/bulk', d), `Creating ${d.count} reservations`);
+});
+
+$('#btn-new-res').onclick = () => {
+  $('#dlg-res-title').textContent = 'New reservation';
+  $('#res-prof-wrap').style.display = '';
+  openForm($('#dlg-res'), { arrivalDate: today(), departureDate: plusDays(today(), 2), adults: 1, children: 0, roomType: 'STA', ratePlanCode: 'BAR', rateAmount: 129 }, (d) => {
+    clean(d, ['rateAmount', 'adults', 'children']);
+    run(api('POST', '/mock/api/reservations', d), 'Reservation created');
+  });
+};
+function editRes(r) {
+  $('#dlg-res-title').textContent = `Edit reservation ${r.id}`;
+  $('#res-prof-wrap').style.display = 'none';
+  openForm($('#dlg-res'), r, (d) => {
+    delete d.profileId;
+    clean(d, ['rateAmount', 'adults', 'children']);
+    run(api('PUT', `/mock/api/reservations/${r.id}`, d), `Updated ${r.id}`);
+  });
+}
+function clean(d, nums = []) {
+  for (const k of Object.keys(d)) if (d[k] === '') delete d[k];
+  for (const k of nums) if (d[k] !== undefined) d[k] = Number(d[k]);
+  return d;
+}
+
+// ---------------- profiles ----------------
+function renderProf() {
+  const q = $('#prof-search').value.trim().toLowerCase();
+  let list = S.profiles;
+  if (q) list = list.filter((p) => [p.id, p.givenName, p.surname, p.email].some((v) => String(v).toLowerCase().includes(q)));
+  const pageCount = Math.max(1, Math.ceil(list.length / PAGE));
+  pages.prof = Math.min(pages.prof, pageCount - 1);
+  $('#prof-body').innerHTML = list.slice(pages.prof * PAGE, pages.prof * PAGE + PAGE).map((p) => `<tr>
+    <td class="mono">${p.id}</td><td>${esc(p.surname)}, ${esc(p.givenName)}</td><td>${esc(p.email)}</td><td>${esc(p.phone)}</td>
+    <td>${esc(p.city)}</td><td>${esc(p.country)}</td><td>${esc(p.vip)}</td><td class="muted">${p.lastModifyDateTime}</td>
+    <td class="actions"><button class="btn sm" data-pact="edit" data-id="${p.id}">Edit</button><button class="btn sm danger" data-pact="del" data-id="${p.id}">Delete</button></td></tr>`).join('') || `<tr><td colspan="9" class="muted">No profiles</td></tr>`;
+  pager('#prof-pager', 'prof', list.length, pageCount);
+}
+$('#prof-search').oninput = () => { pages.prof = 0; renderProf(); };
+$('#btn-new-prof').onclick = () => {
+  $('#dlg-prof-title').textContent = 'New profile';
+  openForm($('#dlg-prof'), { language: 'E' }, (d) => run(api('POST', '/mock/api/profiles', clean(d)), 'Profile created'));
+};
+$('#prof-body').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-pact]');
+  if (!b) return;
+  const p = S.profiles.find((x) => x.id === b.dataset.id);
+  if (b.dataset.pact === 'del') {
+    if (confirm(`Delete profile ${p.id}?`)) run(api('DELETE', `/mock/api/profiles/${p.id}`), 'Profile deleted');
+    return;
+  }
+  $('#dlg-prof-title').textContent = `Edit profile ${p.id}`;
+  openForm($('#dlg-prof'), p, (d) => run(api('PUT', `/mock/api/profiles/${p.id}`, d), 'Profile updated'));
+});
+
+// ---------------- guest messages ----------------
+function renderMsg() {
+  $('#msg-body').innerHTML = S.messages.slice(0, 500).map((m) => `<tr>
+    <td class="mono">${m.id}</td><td class="mono">${m.reservationId}</td><td class="mono">${m.roomId || ''}</td><td>${esc(m.recipient)}</td>
+    <td style="white-space:normal;max-width:320px">${esc(m.text)}</td><td>${m.typeOfMessage}</td><td>${m.deliveryStatus}</td><td class="muted">${m.messageDate}</td>
+    <td class="actions"><button class="btn sm" data-mact="edit" data-id="${m.id}">Edit</button>${m.deliveryStatus === 'Nr' ? `<button class="btn sm" data-mact="recv" data-id="${m.id}">Mark received</button>` : ''}<button class="btn sm danger" data-mact="del" data-id="${m.id}">Delete</button></td></tr>`).join('') || `<tr><td colspan="9" class="muted">No guest messages</td></tr>`;
+}
+function editMsg(m, resId) {
+  $('#dlg-msg-title').textContent = m ? `Edit guest message ${m.id}` : 'New guest message';
+  $('#msg-res-wrap').style.display = m ? 'none' : '';
+  openForm($('#dlg-msg'), m || { reservationId: resId || '', text: 'Please contact the front desk.' }, (d) => {
+    clean(d);
+    if (m) run(api('PUT', `/mock/api/messages/${m.id}`, d), 'Message updated');
+    else run(api('POST', `/mock/api/reservations/${d.reservationId}/messages`, d), 'Message created');
+  });
+}
+$('#btn-new-msg').onclick = () => editMsg(null);
+$('#msg-body').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mact]');
+  if (!b) return;
+  const m = S.messages.find((x) => x.id === b.dataset.id);
+  if (b.dataset.mact === 'edit') return editMsg(m);
+  if (b.dataset.mact === 'recv') return run(api('PUT', `/mock/api/messages/${m.id}`, { deliveryStatus: 'Mr' }), 'Marked received');
+  if (confirm(`Delete guest message ${m.id}?`)) run(api('DELETE', `/mock/api/messages/${m.id}`), 'Message deleted');
+});
+
+// ---------------- stream & chaos ----------------
+let chaosDirty = false;
+function renderStream() {
+  const i = S.info;
+  $('#s-url').value = i.wsUrl;
+  $('#s-key').value = i.appKey;
+  $('#s-query').textContent = i.exampleQuery;
+  renderAuth();
+  $('#s-notes').textContent = `Auth: ${i.authRequired ? 'credentials required' : 'off (any token accepted)'} · Replay with offset is ${i.replayInclusive ? 'inclusive' : 'exclusive'} · Without an offset a reconnect resumes after the last event that consumer received · moduleName casing: ${i.moduleNameCase} · Storage: ${i.persistence}`;
+  $('#cons-body').innerHTML = S.consumers.map((c) => `<tr><td class="mono">${c.connId}</td><td class="mono">${esc(c.remote)}</td><td title="${esc(c.authError ?? '')}">${c.authOk ? '✓' : c.authError ? '✗ ' + esc(c.authError) : '…'}</td>
+    <td class="mono">${esc(c.initPayloadKeys.join(', '))}</td>
+    <td class="mono" style="white-space:normal">${c.subscriptions.map((s) => esc(`chain=${s.chainCode}${s.hotelCode ? ' hotel=' + s.hotelCode : ''}${s.delta ? ' delta' : ''}${s.offset ? ' offset=' + s.offset : ''}${s.offsetType ? ' ' + s.offsetType : ''} (replayed ${s.replayed})`)).join('<br>') || '–'}</td>
+    <td class="mono">${c.lastOffset ?? '–'}</td><td>${c.received}</td></tr>`).join('') || `<tr><td colspan="7" class="muted">No consumers connected</td></tr>`;
+  $('#outage-left').textContent = S.outageRemaining ? `outage: ${S.outageRemaining}s left` : '';
+  if (!chaosDirty) {
+    $$('#chaos-form [data-c]').forEach((el) => {
+      const v = el.dataset.c.split('.').reduce((o, k) => o?.[k], S.chaos);
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+    });
+  }
+}
+$('#chaos-form').addEventListener('input', () => (chaosDirty = true));
+function readChaos() {
+  const c = { drop: {}, duplicate: {}, delay: {}, reorder: {}, paused: false };
+  $$('#chaos-form [data-c]').forEach((el) => {
+    const path = el.dataset.c.split('.');
+    const v = el.type === 'checkbox' ? el.checked : Number(el.value);
+    if (path.length === 1) c[path[0]] = v; else c[path[0]][path[1]] = v;
+  });
+  return c;
+}
+$('#btn-chaos').onclick = () => run(api('PUT', '/mock/api/chaos', readChaos()), 'Chaos settings applied').then(() => (chaosDirty = false));
+$('#btn-chaos-off').onclick = () => {
+  const c = readChaos();
+  for (const k of ['drop', 'duplicate', 'delay', 'reorder']) c[k].enabled = false;
+  c.paused = false;
+  run(api('PUT', '/mock/api/chaos', c), 'Chaos off').then(() => (chaosDirty = false));
+};
+$('#btn-dc').onclick = () => {
+  const code = Number($('#dc-code').value);
+  run(api('POST', '/mock/api/stream/disconnect', { code, reason: $('#dc-code').selectedOptions[0].text.slice(5) })).then((r) => toast(`Closed ${r.closed} connection(s) with ${code}`));
+};
+$('#btn-outage').onclick = () => run(api('POST', '/mock/api/stream/outage', { seconds: Number($('#outage-s').value) || 30 })).then((r) => toast(`Outage started; closed ${r.closed} connection(s)`));
+
+function renderStats() {
+  const s = S.stats;
+  $('#stats').innerHTML = `<span>Published <b>${s.published}</b></span><span>Delivered <b>${s.delivered}</b></span><span>Dropped <b>${s.dropped}</b></span><span>Duplicated <b>${s.duplicated}</b></span><span>Delayed <b>${s.delayed}</b></span><span>Reordered <b>${s.reordered}</b></span><span>Buffered <b>${S.eventCount}</b></span>`;
+}
+
+// ---------------- manual event ----------------
+$('#btn-fire').onclick = () => {
+  let detail;
+  try { detail = JSON.parse($('#m-detail').value || '[]'); } catch { return toast('detail is not valid JSON', true); }
+  const body = { moduleName: $('#m-module').value, eventName: $('#m-event').value, primaryKey: $('#m-pk').value, hotelId: $('#m-hotel').value || undefined, detail };
+  run(api('POST', '/mock/api/events', body)).then((e) => toast(`Fired offset ${e.metadata.offset}`));
+};
+$('#btn-copy-last').onclick = () => {
+  const e = LOG[LOG.length - 1];
+  if (!e) return toast('No events yet', true);
+  $('#m-module').value = e.moduleName; $('#m-event').value = e.eventName; $('#m-pk').value = e.primaryKey; $('#m-hotel').value = e.hotelId;
+  $('#m-detail').value = JSON.stringify(e.detail.map(({ elementName, oldValue, newValue }) => ({ elementName, oldValue, newValue })), null, 2);
+};
+
+// ---------------- credentials ----------------
+let authDirty = false;
+function renderAuth() {
+  const i = S.info, c = i.credentials;
+  if (!authDirty) { $('#a-required').checked = i.authRequired; $('#a-ttl').value = i.tokenTtlSeconds; }
+  const row = (k, v, note = '') => `<tr><td class="muted">${k}</td><td class="mono">${esc(v)}</td><td class="muted">${note}</td></tr>`;
+  $('#a-creds').innerHTML = row('CLIENT_ID', c.clientId, 'Basic auth username on /oauth/v1/tokens') + row('CLIENT_SECRET', c.clientSecret, 'Basic auth password') +
+    row('Username', c.username, 'grant_type=password') + row('Password', c.password, 'grant_type=password') +
+    row('App key (x-app-key)', c.appKey, 'header on every call') + row('EnterpriseId', c.enterpriseId, 'header for grant_type=client_credentials (OCIM)') +
+    row('Hashed app key', i.appKeyHash, 'stream URL ?key=');
+  const host = location.origin;
+  $('#a-curl').textContent = `# Legacy (password grant)\ncurl -X POST ${host}/oauth/v1/tokens -u '${c.clientId}:${c.clientSecret}' \\\n  -H 'x-app-key: ${c.appKey}' -H 'Content-Type: application/x-www-form-urlencoded' \\\n  -d 'grant_type=password&username=${c.username}&password=${c.password}'\n\n# OCIM (client credentials)\ncurl -X POST ${host}/oauth/v1/tokens -u '${c.clientId}:${c.clientSecret}' \\\n  -H 'x-app-key: ${c.appKey}' -H 'enterpriseId: ${c.enterpriseId}' -H 'Content-Type: application/x-www-form-urlencoded' \\\n  -d 'grant_type=client_credentials&scope=urn:opc:hgbu:ws:__myscopes__'\n\n# Then\ncurl ${host}/rsv/v1/hotels/${i.hotelId}/reservations/100001 -H 'Authorization: Bearer <access_token>' -H 'x-app-key: ${c.appKey}' -H 'x-hotelid: ${i.hotelId}'`;
+}
+['#a-required', '#a-ttl'].forEach((s) => $(s).addEventListener('input', () => (authDirty = true)));
+$('#a-apply').onclick = () => run(api('PUT', '/mock/api/auth', { required: $('#a-required').checked, tokenTtlSeconds: Number($('#a-ttl').value) }), 'Auth settings applied').then(() => (authDirty = false));
+$('#a-required').onchange = () => $('#a-apply').click();
+$('#a-token').onclick = () => run(api('POST', '/mock/api/auth/token')).then((t) => { const o = $('#a-token-out'); o.style.display = ''; o.value = t.access_token; o.select(); toast(`Token valid for ${t.expires_in}s`); });
+$('#a-revoke').onclick = () => { if (confirm('Revoke every token issued so far?')) run(api('POST', '/mock/api/auth/revoke')).then((r) => toast(`Tokens revoked${r.closed ? `, ${r.closed} consumer(s) disconnected` : ''}`)); };
+
+// ---------------- events history + play ----------------
+let EVENTS = []; // oldest first
+const evSelected = new Set();
+const evChanges = (e) => e.detail.filter((d) => d.oldValue !== d.newValue).slice(0, 3).map((d) => `${d.elementName}: ${d.oldValue || '∅'} → ${d.newValue || '∅'}`).join(' · ');
+function filteredEvents() {
+  const m = $('#ev-module').value, n = $('#ev-name').value, q = $('#ev-search').value.trim().toLowerCase();
+  let list = EVENTS;
+  if (m) list = list.filter((e) => e.moduleName === m);
+  if (n) list = list.filter((e) => e.eventName === n);
+  if (q) list = list.filter((e) => e.primaryKey.toLowerCase().includes(q) || e.metadata.offset === q || e.detail.some((d) => String(d.newValue).toLowerCase().includes(q)));
+  return list;
+}
+function fillSelect(sel, values) {
+  const cur = sel.value;
+  const first = sel.options[0].outerHTML;
+  sel.innerHTML = first + [...values].sort().map((v) => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+}
+let evRenderQueued = false, evRaf = 0;
+const scheduleEvents = () => { if (!evRaf) evRaf = requestAnimationFrame(() => { evRaf = 0; renderEvents(); }); };
+function renderEvents() {
+  if (!$('#tab-events').classList.contains('active')) { evRenderQueued = true; return; }
+  evRenderQueued = false;
+  fillSelect($('#ev-module'), new Set(EVENTS.map((e) => e.moduleName)));
+  fillSelect($('#ev-name'), new Set(EVENTS.map((e) => e.eventName)));
+  const list = filteredEvents().slice().reverse();
+  const pageCount = Math.max(1, Math.ceil(list.length / PAGE));
+  pages.ev = Math.min(pages.ev, pageCount - 1);
+  const rows = list.slice(pages.ev * PAGE, pages.ev * PAGE + PAGE);
+  $('#ev-body').innerHTML = rows.map((e) => `<tr>
+    <td><input type="checkbox" data-evsel="${e.metadata.offset}" ${evSelected.has(e.metadata.offset) ? 'checked' : ''}/></td>
+    <td class="mono">${e.metadata.offset}</td><td class="mono">${e.timestamp.slice(0, 19)}</td><td>${esc(e.moduleName)}</td><td><b>${esc(e.eventName)}</b></td>
+    <td class="mono">${esc(e.primaryKey)}</td><td class="muted" style="max-width:300px;overflow:hidden;text-overflow:ellipsis">${esc(evChanges(e))}</td>
+    <td class="mono muted">${e.replayOf ?? ''}</td>
+    <td class="actions"><button class="btn sm" data-play="${e.metadata.offset}">▶ Play</button><button class="btn sm" data-json="${e.metadata.offset}">JSON</button></td></tr>
+    <tr data-jsonrow="${e.metadata.offset}" style="display:none"><td colspan="9"><code class="blk">${esc(JSON.stringify({ data: { newEvent: e } }, null, 2))}</code></td></tr>`).join('') || `<tr><td colspan="9" class="muted">No events yet. Run an action and it will show up here.</td></tr>`;
+  pager('#ev-pager', 'ev', list.length, pageCount);
+  $('#ev-sel-count').textContent = `${evSelected.size} selected`;
+  $('#ev-sel-page').checked = rows.length > 0 && rows.every((e) => evSelected.has(e.metadata.offset));
+}
+async function loadEvents() {
+  EVENTS = await api('GET', '/mock/api/events?limit=100000');
+  renderEvents();
+}
+$('#tabs').addEventListener('click', (e) => { if (e.target.dataset?.tab === 'events' && evRenderQueued) renderEvents(); });
+['#ev-module', '#ev-name'].forEach((s) => ($(s).onchange = () => { pages.ev = 0; renderEvents(); }));
+$('#ev-search').oninput = () => { pages.ev = 0; renderEvents(); };
+const keepId = () => $('#ev-keepid').checked;
+function play(offsets) {
+  if (!offsets.length) return toast('Nothing selected', true);
+  const intervalMs = Number($('#ev-int').value) || 0;
+  const one = offsets.length === 1;
+  run(api('POST', '/mock/api/events/replay', { offsets, intervalMs: one ? 0 : intervalMs, keepUniqueEventId: keepId() })).then((r) =>
+    toast(one ? `Played ${offsets[0]} as offset ${r.metadata.offset}` : `Playing ${offsets.length} events, ${intervalMs} ms apart`));
+}
+$('#ev-body').addEventListener('click', (e) => {
+  const p = e.target.closest('[data-play]');
+  if (p) return play([p.dataset.play]);
+  const j = e.target.closest('[data-json]');
+  if (j) { const row = $(`[data-jsonrow="${j.dataset.json}"]`); row.style.display = row.style.display === 'none' ? '' : 'none'; }
+});
+$('#ev-body').addEventListener('change', (e) => {
+  const o = e.target.dataset.evsel;
+  if (!o) return;
+  e.target.checked ? evSelected.add(o) : evSelected.delete(o);
+  $('#ev-sel-count').textContent = `${evSelected.size} selected`;
+});
+$('#ev-sel-page').onchange = (e) => { $$('#ev-body [data-evsel]').forEach((c) => (e.target.checked ? evSelected.add(c.dataset.evsel) : evSelected.delete(c.dataset.evsel))); renderEvents(); };
+$('#ev-sel-shown').onclick = () => { filteredEvents().forEach((e) => evSelected.add(e.metadata.offset)); renderEvents(); };
+$('#ev-sel-clear').onclick = () => { evSelected.clear(); renderEvents(); };
+$('#ev-play-sel').onclick = () => { play([...evSelected]); evSelected.clear(); renderEvents(); };
+$('#ev-play-shown').onclick = () => {
+  const list = filteredEvents();
+  if (list.length > 20 && !confirm(`Play ${list.length} events again?`)) return;
+  play(list.map((e) => e.metadata.offset));
+};
+
+// ---------------- header actions ----------------
+$('#btn-reset').onclick = () => {
+  const n = prompt('Reset all reservations, profiles and messages. How many reservations to seed (no events are sent for seeded data)?', '25');
+  if (n === null) return;
+  const clearEvents = confirm('Also clear the event log and offsets? (OK = clear, Cancel = keep events for replay)');
+  run(api('POST', '/mock/api/reset', { count: Number(n) || 0, clearEvents }), 'Data reset');
+};
+$('#btn-bd').onclick = () => {
+  const d = prompt('Business date (YYYY-MM-DD)', S.info.businessDate);
+  if (d) run(api('PUT', '/mock/api/business-date', { date: d }), 'Business date changed');
+};
+
+// ---------------- event log ----------------
+const LOG = [];
+const MAX_LOG = 1000;
+function evRow(e) {
+  const changed = e.detail.filter((d) => d.oldValue !== d.newValue).slice(0, 4).map((d) => `${d.elementName}: ${d.oldValue || '∅'} → ${d.newValue || '∅'}`).join(' · ');
+  const div = document.createElement('div');
+  div.className = 'ev';
+  div.dataset.search = `${e.eventName} ${e.primaryKey} ${e.metadata.offset} ${e.moduleName}`.toLowerCase();
+  div.innerHTML = `<div class="top"><span class="off">${e.metadata.offset}</span><span class="name">${esc(e.eventName)}</span>${e.replayOf ? `<span class="badge b-adv" title="Re-played from offset ${e.replayOf}">▶ ${e.replayOf}</span>` : ''}<span class="muted">${esc(e.moduleName)} · ${esc(e.primaryKey)}</span><span class="muted" style="margin-left:auto">${e.timestamp.slice(11, 19)}</span></div>
+    <div class="chg">${esc(changed)}</div><pre>${esc(JSON.stringify({ data: { newEvent: e } }, null, 2))}</pre>`;
+  return div;
+}
+function addEvent(e, prepend = true) {
+  LOG.push(e);
+  if (LOG.length > MAX_LOG) LOG.shift();
+  const row = evRow(e);
+  applyFilter(row);
+  const log = $('#log');
+  prepend ? log.prepend(row) : log.append(row);
+  while (log.children.length > MAX_LOG) log.lastChild.remove();
+}
+function chaosLine(c) {
+  const div = document.createElement('div');
+  div.className = 'chaosline';
+  div.textContent = c.kind === 'reorder' ? `chaos: reordered ${c.offsets.join(', ')}` : `chaos: ${c.kind} offset ${c.offset}`;
+  $('#log').prepend(div);
+}
+function applyFilter(row) {
+  const q = $('#log-filter').value.trim().toLowerCase();
+  row.style.display = !q || row.dataset.search.includes(q) ? '' : 'none';
+}
+$('#log-filter').oninput = () => $$('#log .ev').forEach(applyFilter);
+$('#log').addEventListener('click', (e) => { const ev = e.target.closest('.ev'); if (ev && !window.getSelection().toString()) ev.classList.toggle('open'); });
+$('#btn-log-clear').onclick = () => { $('#log').innerHTML = ''; };
+
+async function loadLog() {
+  const events = await api('GET', '/mock/api/events?limit=300');
+  $('#log').innerHTML = '';
+  LOG.length = 0;
+  events.forEach((e) => addEvent(e));
+}
+
+function connectSSE() {
+  const es = new EventSource('/mock/api/sse');
+  es.addEventListener('event', (m) => { const e = JSON.parse(m.data); addEvent(e); EVENTS.push(e); scheduleEvents(); });
+  es.addEventListener('chaos', (m) => chaosLine(JSON.parse(m.data)));
+  es.addEventListener('changed', refresh);
+  es.addEventListener('reset', () => { loadLog(); loadEvents(); });
+  es.onopen = () => { refresh(); };
+  es.onerror = () => { $('#h-dot').classList.remove('on'); };
+}
+
+refresh().then(loadLog).then(loadEvents).then(connectSSE);
+setInterval(() => S && S.outageRemaining && refresh(), 1000);
+</script>
+</body>
+</html>

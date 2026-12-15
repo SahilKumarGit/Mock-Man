@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MockMan</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#5d6675; --line:#e2e5ea; --accent:#2457d6; --ok:#1a7f45; --warn:#a15c00; --bad:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 32px; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:2px 0 0; color:var(--muted); }
+  main { padding:24px 32px; display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; display:flex; flex-direction:column; gap:10px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .card h2 { margin:0; font-size:16px; }
+  .desc, .meta { color:var(--muted); margin:0; }
+  .badge { font-size:12px; padding:2px 8px; border-radius:99px; background:#eceff3; color:var(--muted); white-space:nowrap; }
+  .badge.running, .badge.online { background:#e3f4ea; color:var(--ok); }
+  .badge.building, .badge.starting, .badge.stopping, .badge.connecting { background:#fdf1e0; color:var(--warn); }
+  .badge.error { background:#fde8e7; color:var(--bad); }
+  .err { color:var(--bad); background:#fdf3f2; border-radius:6px; padding:6px 8px; margin:0; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; }
+  button, .btn { font:inherit; border:1px solid var(--line); background:#fff; color:var(--text); border-radius:6px; padding:5px 10px; cursor:pointer; text-decoration:none; }
+  button:hover, .btn:hover { border-color:#c4cad3; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .share { border-top:1px solid var(--line); padding-top:10px; display:flex; flex-direction:column; gap:6px; }
+  .share label { display:flex; gap:6px; align-items:center; font-weight:600; }
+  .url { display:flex; gap:6px; align-items:center; }
+  code { font:12px/1.4 ui-monospace, Menlo, monospace; background:#f1f3f6; padding:2px 5px; border-radius:4px; word-break:break-all; }
+  dialog { border:1px solid var(--line); border-radius:10px; padding:0; width:min(760px, 92vw); max-height:85vh; }
+  dialog::backdrop { background:rgba(20,25,35,.35); }
+  .dlg-head { display:flex; justify-content:space-between; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); position:sticky; top:0; background:#fff; }
+  .dlg-head h3 { margin:0; font-size:15px; }
+  .dlg-body { padding:14px 18px; overflow:auto; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { color:var(--muted); width:34%; }
+  h4 { margin:14px 0 6px; }
+  form label { display:block; margin:0 0 10px; }
+  form input[type=text], form input[type=number] { display:block; width:100%; margin-top:3px; font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  pre { margin:0; font:12px/1.45 ui-monospace, Menlo, monospace; white-space:pre-wrap; word-break:break-all; }
+  .empty { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>MockMan</h1>
+  <p>Local mocks of third-party platforms. Start one, then point your product at its URL.</p>
+</header>
+<main id="cards"><p class="empty">Loading...</p></main>
+<dialog id="dlg"><div class="dlg-head"><h3 id="dlg-title"></h3><button onclick="dlg.close()">Close</button></div><div class="dlg-body" id="dlg-body"></div></dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const dlg = $('#dlg');
+let list = [];
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+const act = (p, method = 'POST', body) => api(method, p, body).then(refresh, (e) => alert(e.message));
+const copy = (t) => navigator.clipboard.writeText(t);
+const copyBtn = (t) => `<button data-copy="${esc(t)}">Copy</button>`;
+document.addEventListener('click', (e) => { const t = e.target.closest('[data-copy]'); if (t) { copy(t.dataset.copy); t.textContent = 'Copied'; setTimeout(() => (t.textContent = 'Copy'), 1200); } });
+
+function card(x) {
+  const busy = ['building', 'starting', 'stopping'].includes(x.status);
+  const running = x.status === 'running';
+  const base = `/api/mocks/${x.id}`;
+  const share = !x.canShare ? '' : `
+    <div class="share">
+      <label><input type="checkbox" ${x.sharing ? 'checked' : ''} ${busy ? 'disabled' : ''} onchange="act('${base}/share','POST',{enabled:this.checked})"> Share via Cloudflare</label>
+      ${x.sharing ? `<p class="meta">Only the mock's API is public. Credentials are required and generated for you (see Connection). The URL changes each time the mock restarts.</p>` : ''}
+      ${x.share ? `<div class="url"><span class="badge ${x.share.status}">${x.share.status}</span>${x.share.url ? `<code>${esc(x.share.url)}</code>${copyBtn(x.share.url)}` : ''}</div>` : ''}
+      ${x.share?.error ? `<p class="err">${esc(x.share.error)}</p>` : ''}
+    </div>`;
+  return `
+  <section class="card">
+    <div class="top"><h2>${esc(x.name)}</h2><span class="badge ${x.status}">${x.status}</span></div>
+    <p class="desc">${esc(x.description)}</p>
+    <p class="meta">Port ${x.port} · <code>http://localhost:${x.port}</code></p>
+    ${x.error ? `<p class="err">${esc(x.error)}</p>` : ''}
+    <div class="row">
+      ${running || busy
+        ? `<button onclick="act('${base}/stop')" ${x.status === 'building' || x.status === 'stopping' ? 'disabled' : ''}>Stop</button><button onclick="act('${base}/restart')" ${busy ? 'disabled' : ''}>Restart</button>`
+        : `<button class="primary" onclick="act('${base}/start')">Start</button>`}
+      ${x.uiUrl && running ? `<a class="btn" href="${esc(x.uiUrl)}" target="_blank" rel="noopener">Open UI ↗</a>` : ''}
+      <button onclick="showInfo('${x.id}')">Connection</button>
+      <button onclick="showSettings('${x.id}')" ${busy ? 'disabled' : ''}>Settings</button>
+      <button onclick="showLogs('${x.id}')">Logs</button>
+      <button onclick="resetData('${x.id}')" ${busy ? 'disabled' : ''}>Reset data</button>
+    </div>
+    ${share}
+  </section>`;
+}
+
+async function refresh() {
+  try {
+    list = await api('GET', '/api/mocks');
+    $('#cards').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">No mocks found. Add a folder with a mock.json to mocks/ and restart MockMan.</p>';
+  } catch (e) {
+    $('#cards').innerHTML = `<p class="err">Cannot reach MockMan: ${esc(e.message)}</p>`;
+  }
+}
+
+function showDialog(title, html) { $('#dlg-title').textContent = title; $('#dlg-body').innerHTML = html; if (!dlg.open) dlg.showModal(); }
+const find = (id) => list.find((x) => x.id === id);
+
+function flatten(o, prefix = '', out = []) {
+  for (const [k, v] of Object.entries(o ?? {})) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) flatten(v, prefix + k + '.', out);
+    else out.push([prefix + k, Array.isArray(v) ? v.join(', ') : String(v)]);
+  }
+  return out;
+}
+const table = (rows) => `<table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td><code>${esc(v)}</code> ${copyBtn(v)}</td></tr>`).join('')}</table>`;
+
+async function showInfo(id) {
+  const x = find(id);
+  showDialog(`${x.name}: connection`, '<p class="empty">Loading...</p>');
+  try {
+    const i = await api('GET', `/api/mocks/${id}/info`);
+    let html = table([['Local base URL', i.localUrl], ...(i.publicUrl ? [['Public base URL', i.publicUrl]] : [])]);
+    if (i.public) html += `<h4>Public (Cloudflare): use these from the cloud</h4>${table(flatten(i.public))}`;
+    if (i.local) html += `<h4>Local</h4>${table(flatten(i.local))}`;
+    else if (x.hasInfo) html += '<p class="empty">Start the mock to see its connection details.</p>';
+    showDialog(`${x.name}: connection`, html);
+  } catch (e) { showDialog(`${x.name}: connection`, `<p class="err">${esc(e.message)}</p>`); }
+}
+
+function showSettings(id) {
+  const x = find(id);
+  const fields = x.settings.map((s) => s.type === 'boolean'
+    ? `<label><input type="checkbox" name="${esc(s.env)}" ${s.value === 'true' ? 'checked' : ''}> ${esc(s.label)} <code>${esc(s.env)}</code></label>`
+    : `<label>${esc(s.label)} <code>${esc(s.env)}</code><input type="text" name="${esc(s.env)}" value="${esc(s.value)}"></label>`).join('');
+  showDialog(`${x.name}: settings`, `
+    <form id="settings">
+      <label>Port<input type="number" name="port" min="1024" max="65535" value="${x.port}" required></label>
+      ${fields}
+      ${x.sharing ? '<p class="meta">While shared, credentials are always required, whatever is set here.</p>' : ''}
+      <p class="meta">Saving restarts the mock if it is running.</p>
+      <button class="primary">Save</button>
+    </form>`);
+  $('#settings').onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const env = Object.fromEntries(x.settings.map((s) => [s.env, s.type === 'boolean' ? String(f[s.env].checked) : f[s.env].value]));
+    try { await api('PUT', `/api/mocks/${id}/settings`, { port: Number(f.port.value), env }); dlg.close(); refresh(); }
+    catch (err) { alert(err.message); }
+  };
+}
+
+async function showLogs(id) {
+  const x = find(id);
+  const lines = await api('GET', `/api/mocks/${id}/logs`);
+  showDialog(`${x.name}: logs`, `<div class="row" style="margin-bottom:8px"><button onclick="showLogs('${id}')">Refresh</button></div><pre>${esc(lines.join('\n')) || 'No output yet.'}</pre>`);
+  $('#dlg-body').scrollTop = $('#dlg-body').scrollHeight;
+}
+
+function resetData(id) {
+  const x = find(id);
+  if (confirm(`Delete all saved data for ${x.name}? It starts again from fresh seed data.`)) act(`/api/mocks/${id}/reset`);
+}
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

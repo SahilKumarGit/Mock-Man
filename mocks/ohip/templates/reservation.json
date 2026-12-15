@@ -1,0 +1,272 @@
+{
+  "reservations": {
+    "reservation": [
+      {
+        "reservationIdList": [
+          {
+            "id": "300968",
+            "type": "Reservation"
+          },
+          {
+            "id": "2707872",
+            "type": "Confirmation",
+            "idExtension": 1
+          }
+        ],
+        "externalReferences": [
+          {
+            "id": "2707872",
+            "idExtension": 1,
+            "idContext": "OPERA"
+          }
+        ],
+        "sourceOfSale": {
+          "sourceType": "PMS",
+          "sourceCode": "OHIPSB02"
+        },
+        "roomStay": {
+          "registrationNumber": {
+            "id": "",
+            "type": "Reservation"
+          },
+          "currentRoomInfo": {
+            "roomType": "P1OS",
+            "roomId": "-9911",
+            "roomOwnershipType": "Regular"
+          },
+          "roomRates": [
+            {
+              "total": {
+                "amountBeforeTax": 100
+              },
+              "rates": {
+                "rate": [
+                  {
+                    "base": {
+                      "amountBeforeTax": 100,
+                      "currencyCode": "USD",
+                      "baseAmount": 100
+                    },
+                    "shareDistributionInstruction": "Full",
+                    "total": {
+                      "amountBeforeTax": 100
+                    },
+                    "start": "2025-08-07",
+                    "end": "2025-08-07"
+                  }
+                ]
+              },
+              "guestCounts": {
+                "childBuckets": {
+                  "bucket1Count": 0,
+                  "bucket2Count": 0,
+                  "bucket3Count": 0,
+                  "bucket4Count": 0,
+                  "bucket5Count": 0
+                },
+                "adults": 1,
+                "children": 0
+              },
+              "roomType": "P1OS",
+              "ratePlanCode": "PSE",
+              "membershipEligible": false,
+              "ownerUseRateCode": false,
+              "ownerReferralRateCode": false,
+              "start": "2025-08-07",
+              "end": "2025-08-07",
+              "suppressRate": false,
+              "marketCode": "LEISURE",
+              "sourceCode": "PHONE",
+              "numberOfUnits": 1,
+              "roomId": "-9911",
+              "pseudoRoom": false,
+              "roomTypeCharged": "ECO",
+              "houseUseOnly": false,
+              "complimentary": false,
+              "fixedRate": true,
+              "discountAllowed": false,
+              "bogoDiscount": false,
+              "allowAutoCheckIn": false
+            }
+          ],
+          "guestCounts": {
+            "childBuckets": {
+              "bucket1Count": 0,
+              "bucket2Count": 0,
+              "bucket3Count": 0,
+              "bucket4Count": 0,
+              "bucket5Count": 0
+            },
+            "adults": 1,
+            "children": 0
+          },
+          "arrivalDate": "2025-08-07",
+          "departureDate": "2025-08-07",
+          "expectedTimes": {
+            "reservationExpectedArrivalTime": "2025-08-07 19:47:22.0",
+            "reservationExpectedDepartureTime": "2025-08-07 07:20:00.0"
+          },
+          "originalTimeSpan": {
+            "endDate": "2025-08-09"
+          },
+          "guarantee": {
+            "guaranteeCode": "CHECKED IN",
+            "shortDescription": "Checked In"
+          },
+          "total": {
+            "amountBeforeTax": 100
+          },
+          "totalPoints": {
+            "points": 0
+          },
+          "roomNumberLocked": false,
+          "printRate": false
+        },
+        "reservationGuests": [
+          {
+            "profileInfo": {
+              "profileIdList": [
+                {
+                  "id": "-100",
+                  "type": "Profile"
+                }
+              ],
+              "profile": {
+                "customer": {
+                  "personName": [
+                    {
+                      "givenName": "Himanshu",
+                      "surname": "Sir",
+                      "nameType": "Primary"
+                    },
+                    {
+                      "nameType": "External"
+                    }
+                  ]
+                },
+                "addresses": {
+                  "addressInfo": [
+                    {}
+                  ]
+                },
+                "profileType": "Purge"
+              }
+            },
+            "arrivalTransport": {
+              "transportationReqd": false
+            },
+            "departureTransport": {
+              "transportationReqd": false
+            },
+            "primary": true
+          }
+        ],
+        "preferenceCollection": [],
+        "reservationMemberships": [],
+        "cashiering": {
+          "revenuesAndBalances": {
+            "totalFixedCharge": {
+              "currencyCode": "USD"
+            },
+            "totalPayment": {
+              "amount": 111,
+              "currencyCode": "USD"
+            },
+            "roomRevenue": {
+              "amount": 100,
+              "currencyCode": "USD"
+            },
+            "foodAndBevRevenue": {
+              "amount": 9.821428571429,
+              "currencyCode": "USD"
+            },
+            "otherRevenue": {
+              "amount": 0,
+              "currencyCode": "USD"
+            },
+            "nonRevenue": {
+              "amount": 1.178571428571,
+              "currencyCode": "USD"
+            },
+            "totalRevenue": {
+              "amount": 109.821428571429,
+              "currencyCode": "USD"
+            },
+            "balance": {
+              "amount": 0,
+              "currencyCode": "USD"
+            },
+            "compBalance": {
+              "currencyCode": "USD"
+            }
+          },
+          "billingPrivileges": {
+            "postingRestriction": false,
+            "preStayCharging": true,
+            "postStayCharging": false,
+            "videoCheckout": false,
+            "autoSettlement": true
+          },
+          "taxType": {
+            "code": "VAT",
+            "description": "Value Added Tax"
+          },
+          "compAccounting": {
+            "compPostings": "N"
+          },
+          "reverseCheckInAllowed": false,
+          "reverseAdvanceCheckInAllowed": false,
+          "transactionsPosted": true
+        },
+        "linkedReservation": {},
+        "extSystemSync": true,
+        "hotelId": "OHIPSB02",
+        "roomStayReservation": true,
+        "reservationStatus": "CheckedOut",
+        "computedReservationStatus": "CheckedOut",
+        "walkIn": false,
+        "printRate": false,
+        "createDateTime": "2025-08-07 01:03:47.0",
+        "creatorId": "B990400A4A13413FBF332EF897B24C",
+        "lastModifyDateTime": "2025-08-07 07:20:27.0",
+        "lastModifierId": "B990400A4A13413FBF332EF897B24C",
+        "purgeDate": "2026-08-08",
+        "createBusinessDate": "2025-08-07",
+        "preRegistered": false,
+        "upgradeEligible": true,
+        "allowAutoCheckin": false,
+        "hasOpenFolio": false,
+        "allowMobileCheckout": false,
+        "allowMobileViewFolio": false,
+        "allowPreRegistration": false,
+        "optedForCommunication": false,
+        "backToBack": false,
+        "payeeSharer": false
+      }
+    ]
+  },
+  "masterInfoList": [],
+  "links": [
+    {
+      "href": "https://mucu1ua.hospitality-api.us-ashburn-1.ocs.oc-test.com/rsv/v1/hotels/OHIPSB02/reservations/300968",
+      "rel": "self",
+      "templated": false,
+      "method": "PUT",
+      "operationId": "putReservation"
+    },
+    {
+      "href": "https://mucu1ua.hospitality-api.us-ashburn-1.ocs.oc-test.com/rsv/v1/hotels/OHIPSB02/reservations/300968/cancellations",
+      "rel": "self",
+      "templated": false,
+      "method": "POST",
+      "operationId": "postCancelReservation"
+    },
+    {
+      "href": "https://mucu1ua.hospitality-api.us-ashburn-1.ocs.oc-test.com/fof/v1/hotels/OHIPSB02/reservations/300968/roomAssignments",
+      "rel": "self",
+      "templated": false,
+      "method": "POST",
+      "operationId": "postRoomAssignment"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "Example mock",
+  "description": "Starting point for a new mock: one health route and one data route, no dependencies.",
+  "start": ["node", "server.mjs"],
+  "defaultPort": 3999,
+  "healthPath": "/health",
+  "infoPath": "/health",
+  "settings": [
+    { "env": "ITEM_NAME", "label": "Name of the example item", "default": "Example item" }
+  ],
+  "share": {
+    "paths": ["/api/"]
+  }
+}
