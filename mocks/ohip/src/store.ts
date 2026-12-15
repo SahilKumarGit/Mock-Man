@@ -175,6 +175,8 @@ export class Store extends EventEmitter {
   seq = { res: 100000, conf: 2700000, prof: 500000, msg: 60000, cxl: 900000, job: 0 };
   /** Entities changed since the last persistence flush. */
   dirty = { res: new Set<string>(), prof: new Set<string>(), msg: new Set<string>(), meta: false };
+  /** Rooms added on the fly (a typed or generated room number that is not in ROOMS). Saved with the meta data. */
+  customRooms: Array<{ roomId: string; roomType: string }> = [];
   touch(kind: 'res' | 'prof' | 'msg', id: string) {
     this.dirty[kind].add(id);
     this.dirty.meta = true;
@@ -188,6 +190,7 @@ export class Store extends EventEmitter {
     this.messages.clear();
     this.jobs.clear();
     this.seq = { res: 100000, conf: 2700000, prof: 500000, msg: 60000, cxl: 900000, job: 0 };
+    this.customRooms = [];
     seed = 42;
     this.emit('reset');
     this.seed(count);
@@ -406,16 +409,16 @@ export class Store extends EventEmitter {
   }
 
   // ---------------- reservations ----------------
-  createReservation(input: Partial<Reservation> & { profile?: Partial<Profile> }, opts: { silent?: boolean; createProfileEvent?: boolean } = {}): Reservation {
+  createReservation(input: Partial<Reservation> & { profile?: Partial<Profile>; autoRoom?: boolean }, opts: { silent?: boolean; createProfileEvent?: boolean } = {}): Reservation {
     let profileId = input.profileId;
     if (profileId) this.getProfile(profileId);
     else profileId = this.createProfile(input.profile ?? {}, { silent: opts.silent || opts.createProfileEvent === false }).id;
     const arrival = input.arrivalDate || this.businessDate;
     const departure = input.departureDate || addDays(arrival, 1);
     if (departure < arrival) throw new OhipError(400, 'Departure date must not be before arrival date', 'RSV-400');
-    const room = input.roomId ? ROOMS.find((x) => x.roomId === input.roomId) : undefined;
-    if (input.roomId && !room) throw new OhipError(400, `Room ${input.roomId} does not exist`, 'FOF-ROOM');
-    const roomType = room?.roomType ?? (input.roomType && ROOM_TYPES[input.roomType] ? input.roomType : pick(Object.keys(ROOM_TYPES).slice(0, 3)));
+    const wantedType = input.roomType && ROOM_TYPES[input.roomType] ? input.roomType : pick(Object.keys(ROOM_TYPES).slice(0, 3));
+    const room = input.autoRoom ? this.autoRoom(wantedType) : input.roomId ? this.ensureRoom(String(input.roomId), wantedType) : undefined;
+    const roomType = room?.roomType ?? wantedType;
     const ts = now();
     const r: Reservation = {
       id: String(++this.seq.res),
@@ -451,6 +454,10 @@ export class Store extends EventEmitter {
     const r = this.getReservation(id);
     if (r.status === 'Cancelled' || r.status === 'CheckedOut') throw new OhipError(409, `Reservation ${id} is ${r.status} and cannot be updated`, 'RSV-409');
     const before = this.resElements(r);
+    if (patch.roomId) {
+      const room = this.ensureRoom(String(patch.roomId), String(patch.roomType || r.roomType));
+      patch = { ...patch, roomId: room.roomId, roomType: room.roomType };
+    }
     const editable: (keyof Reservation)[] = ['arrivalDate', 'departureDate', 'roomType', 'ratePlanCode', 'rateAmount', 'adults', 'children', 'marketCode', 'sourceCode', 'paymentMethod', 'specialRequest', 'roomId'];
     for (const k of editable) {
       const v = patch[k];
@@ -491,20 +498,45 @@ export class Store extends EventEmitter {
     return r;
   }
 
+  allRooms() {
+    return [...ROOMS, ...this.customRooms];
+  }
+
+  /** The room with this number; a new room of `roomType` when it does not exist yet. */
+  ensureRoom(roomId: string, roomType: string) {
+    const id = roomId.trim();
+    if (!/^[A-Za-z0-9-]{1,10}$/.test(id)) throw new OhipError(400, `Room number "${roomId}" must be 1-10 letters, digits or dashes`, 'FOF-ROOM');
+    const found = this.allRooms().find((x) => x.roomId === id);
+    if (found) return found;
+    const room = { roomId: id, roomType: ROOM_TYPES[roomType] ? roomType : 'STA' };
+    this.customRooms.push(room);
+    this.dirty.meta = true;
+    return room;
+  }
+
+  /** A room of this type that no active reservation holds; when there is none, a new room numbered after the highest one. */
+  autoRoom(roomType: string) {
+    const held = new Set([...this.reservations.values()].filter((r) => (r.status === 'Reserved' || r.status === 'InHouse') && r.roomId).map((r) => r.roomId));
+    const free = this.allRooms().find((x) => x.roomType === roomType && !held.has(x.roomId));
+    if (free) return free;
+    const top = Math.max(0, ...this.allRooms().map((x) => Number(x.roomId)).filter(Number.isFinite));
+    return this.ensureRoom(String(top + 1), roomType);
+  }
+
   /** Every room, with the in-house reservation currently in it (if any). */
   rooms() {
     const inHouse = new Map([...this.reservations.values()].filter((r) => r.status === 'InHouse' && r.roomId).map((r) => [r.roomId, r.id]));
-    return ROOMS.map((x) => ({ ...x, occupiedBy: inHouse.get(x.roomId) ?? null }));
+    return this.allRooms().map((x) => ({ ...x, occupiedBy: inHouse.get(x.roomId) ?? null }));
   }
 
   private freeRooms(roomType?: string) {
     const occupied = new Set([...this.reservations.values()].filter((r) => r.status === 'InHouse' && r.roomId).map((r) => r.roomId));
-    return ROOMS.filter((x) => !occupied.has(x.roomId) && (!roomType || x.roomType === roomType));
+    return this.allRooms().filter((x) => !occupied.has(x.roomId) && (!roomType || x.roomType === roomType));
   }
 
   assignRoom(r: Reservation, roomId?: string) {
     if (roomId) {
-      const room = ROOMS.find((x) => x.roomId === roomId);
+      const room = this.allRooms().find((x) => x.roomId === roomId);
       if (!room) throw new OhipError(400, `Room ${roomId} does not exist`, 'FOF-ROOM');
       const occ = [...this.reservations.values()].find((o) => o.id !== r.id && o.status === 'InHouse' && o.roomId === roomId);
       if (occ) throw new OhipError(409, `Room ${roomId} is occupied by reservation ${occ.id}`, 'FOF-ROOM');
@@ -684,13 +716,17 @@ export class Store extends EventEmitter {
     profileMode?: 'new' | 'newSilent' | 'existing';
     profileId?: string;
     then?: '' | 'advanceCheckIn' | 'checkIn';
+    /** First room number; reservation i gets roomStart + i (existing room used, missing room created). */
+    roomStart?: string;
   }): Job {
     const count = Math.max(1, Math.min(10000, Number(o.count) || 1));
+    const roomStart = o.roomStart === undefined || o.roomStart === '' ? undefined : String(o.roomStart).trim();
+    if (roomStart !== undefined && !/^\d{1,9}$/.test(roomStart)) throw new OhipError(400, 'Starting room number must be a number, e.g. 1001', 'RSV-400');
     const aFrom = o.arrivalFrom || this.businessDate;
     const aTo = o.arrivalTo && o.arrivalTo >= aFrom ? o.arrivalTo : aFrom;
     const span = daysBetween(aFrom, aTo);
     const items = Array.from({ length: count }, (_, i) => i);
-    return this.startJob(`Create ${count} reservations`, items, Number(o.intervalMs) || 0, () => {
+    return this.startJob(`Create ${count} reservations`, items, Number(o.intervalMs) || 0, (i) => {
       const arrival = addDays(aFrom, Math.floor(Math.random() * (span + 1)));
       let departure: string;
       if (o.departureFrom) {
@@ -707,6 +743,7 @@ export class Store extends EventEmitter {
           arrivalDate: arrival,
           departureDate: departure,
           roomType: o.roomType || undefined,
+          roomId: roomStart === undefined ? undefined : String(Number(roomStart) + i),
           ratePlanCode: o.ratePlanCode || undefined,
           adults: o.adults ? Number(o.adults) : undefined,
           profileId: o.profileMode === 'existing' ? o.profileId : undefined,
@@ -754,7 +791,7 @@ export class Store extends EventEmitter {
       const from = String(s.from ?? ''), to = String(s.to ?? '');
       if (kind === 'number' && !(from !== '' && to !== '' && Number(from) >= 0 && Number(from) <= Number(to))) throw bad(`${k}: range needs 0 <= from <= to`);
       if (kind === 'date' && !(/^\d{4}-\d{2}-\d{2}$/.test(from) && /^\d{4}-\d{2}-\d{2}$/.test(to) && from <= to)) throw bad(`${k}: range needs two dates, from <= to`);
-      if (kind === 'room' && (!ROOMS.some((x) => x.roomId === from) || !ROOMS.some((x) => x.roomId === to))) throw bad(`roomId: rooms ${from} and ${to} must both exist`);
+      if (kind === 'room' && !(/^\d+$/.test(from) && /^\d+$/.test(to) && Number(from) <= Number(to))) throw bad('roomId: range needs two room numbers, from <= to');
     }
   }
 
@@ -788,10 +825,10 @@ export class Store extends EventEmitter {
     const room = fields.roomId;
     if (room || (p.roomType && r.roomId)) {
       const busy = new Set(this.rooms().filter((x) => x.occupiedBy && x.occupiedBy !== r.id).map((x) => x.roomId));
-      let candidates = ROOMS.filter((x) => !busy.has(x.roomId) && !used.has(x.roomId) && x.roomId !== r.roomId);
+      let candidates = this.allRooms().filter((x) => !busy.has(x.roomId) && !used.has(x.roomId) && x.roomId !== r.roomId);
       if (room?.mode === 'range') {
-        const [i, j] = [ROOMS.findIndex((x) => x.roomId === room.from), ROOMS.findIndex((x) => x.roomId === room.to)].sort((x, y) => x - y);
-        candidates = candidates.filter((x) => { const at = ROOMS.indexOf(x); return at >= i && at <= j; });
+        const [lo, hi] = [Number(room.from), Number(room.to)];
+        candidates = candidates.filter((x) => /^\d+$/.test(x.roomId) && Number(x.roomId) >= lo && Number(x.roomId) <= hi).sort((x, y) => Number(x.roomId) - Number(y.roomId));
       } else candidates = candidates.filter((x) => x.roomType === (p.roomType ?? r.roomType));
       const chosen = room?.mode === 'range' ? candidates[0] : candidates.length ? pick(candidates) : undefined;
       if (!chosen) throw new OhipError(409, `No free room left for reservation ${id}`, 'FOF-ROOM');

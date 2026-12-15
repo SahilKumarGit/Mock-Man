@@ -61,6 +61,8 @@ export function initPersistence(): Persistence | null {
     const bd = q.getMeta.get('businessDate');
     // An explicit BUSINESS_DATE env var wins over the saved one.
     if (bd && !process.env.BUSINESS_DATE) store.businessDate = bd.value;
+    const rooms = q.getMeta.get('rooms');
+    if (rooms) store.customRooms = JSON.parse(rooms.value);
     const chaos = q.getMeta.get('chaos');
     if (chaos) eventLog.chaos = { ...eventLog.chaos, ...JSON.parse(chaos.value), paused: false };
     const auth = q.getMeta.get('auth');
@@ -109,6 +111,7 @@ export function initPersistence(): Persistence | null {
       q.setMeta.run('businessDate', store.businessDate);
       q.setMeta.run('nextOffset', String(eventLog.peekNextOffset()));
       q.setMeta.run('chaos', JSON.stringify(eventLog.chaos));
+      q.setMeta.run('rooms', JSON.stringify(store.customRooms));
       q.setMeta.run('auth', JSON.stringify(authSettings));
       q.setMeta.run('initialized', new Date().toISOString());
       d.meta = false;

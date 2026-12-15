@@ -151,7 +151,7 @@ The search APIs accept `reservationStatuses` (`Reserved`, `DueIn`, `InHouse`, `C
 | `PUT /mock/api/auth` | `{required, tokenTtlSeconds}` |
 | `POST /mock/api/auth/token`, `POST /mock/api/auth/revoke` | Issue a token without credentials; revoke all tokens. |
 | `GET /mock/api/state`, `GET /mock/api/events?after=OFFSET` | Inspect state and events. |
-| `GET /mock/api/rooms` | Every room with its type and the in-house reservation in it, if any. A room given when creating a reservation must exist, and the reservation takes that room's type. |
+| `GET /mock/api/rooms` | Every room with its type and the in-house reservation in it, if any. When a reservation is created or updated with a room number, an existing room is used (the reservation takes its type) and a new number becomes a new room of the chosen type, saved in SQLite. `POST /mock/api/reservations` with `autoRoom: true` uses a free room of the type, or creates the next number when none is free. `POST /mock/api/reservations/bulk` with `roomStart: "1001"` gives reservation *i* room 1001 + *i*. |
 
 ## Environment variables
 

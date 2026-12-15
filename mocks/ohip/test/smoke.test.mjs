@@ -158,11 +158,26 @@ test('bulk random update emits UPDATE RESERVATION with changed values for each r
   await c.client.dispose();
 });
 
-test('create with a room: unknown room is rejected, room type follows the room', async () => {
-  assert.equal((await api('POST', '/mock/api/reservations', { roomId: '999' })).status, 400);
+test('create with a room: existing room is used, new number is created, auto picks a free room', async () => {
   const r = (await api('POST', '/mock/api/reservations', { roomId: '405', roomType: 'STA' })).body;
-  assert.equal(r.roomId, '405');
-  assert.equal(r.roomType, 'DLX');
+  assert.deepEqual([r.roomId, r.roomType], ['405', 'DLX']);
+  const n = (await api('POST', '/mock/api/reservations', { roomId: '7001', roomType: 'STE' })).body;
+  assert.deepEqual([n.roomId, n.roomType], ['7001', 'STE']);
+  assert.ok((await api('GET', '/mock/api/rooms')).body.some((x) => x.roomId === '7001'));
+  assert.equal((await api('POST', '/mock/api/reservations', { roomId: 'bad room!' })).status, 400);
+  const held = new Set((await api('GET', '/mock/api/state')).body.reservations.filter((x) => ['Reserved', 'InHouse'].includes(x.status)).map((x) => x.roomId));
+  const a = (await api('POST', '/mock/api/reservations', { autoRoom: true, roomType: 'DLX' })).body;
+  assert.equal(a.roomType, 'DLX');
+  assert.ok(a.roomId && !held.has(a.roomId));
+});
+
+test('bulk create with a starting room number gives consecutive rooms, creating missing ones', async () => {
+  const job = (await api('POST', '/mock/api/reservations/bulk', { count: 3, intervalMs: 0, arrivalFrom: '2030-04-01', arrivalTo: '2030-04-01', roomStart: '8001', roomType: 'STA', profileMode: 'newSilent' })).body;
+  await sleep(300);
+  const ids = (await api('GET', '/mock/api/state')).body.jobs.find((j) => j.id === job.id).createdIds;
+  const res = (await api('GET', '/mock/api/state')).body.reservations.filter((r) => ids.includes(r.id));
+  assert.deepEqual(res.map((r) => r.roomId).sort(), ['8001', '8002', '8003']);
+  assert.equal((await api('POST', '/mock/api/reservations/bulk', { count: 1, roomStart: 'A1' })).status, 400);
 });
 
 test('bulk edit: room range gives distinct free rooms in order, values and ranges apply, bad specs are rejected', async () => {

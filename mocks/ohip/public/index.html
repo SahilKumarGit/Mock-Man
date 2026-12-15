@@ -332,18 +332,21 @@
     <label class="f">Rate code<select name="ratePlanCode"><option value="">Random</option><option>BAR</option><option>DAILYBB</option><option>AAA</option><option>CORP</option></select></label>
     <label class="f">Guest profile<select name="profileMode"><option value="new">New profile per reservation (emits NEW PROFILE)</option><option value="newSilent">New profile, no profile event</option><option value="existing">Existing profile id</option></select></label>
     <label class="f">Existing profile id<input name="profileId" placeholder="e.g. 500001" /></label>
+    <label class="f">Starting room number (optional)<input name="roomStart" inputmode="numeric" pattern="\d+" placeholder="e.g. 1001 → 1001, 1002, …" /></label>
     <label class="f">Then<select name="then"><option value="">Nothing</option><option value="advanceCheckIn">Advance check-in</option><option value="checkIn">Check in</option></select></label>
   </div>
   <div class="foot"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Create</button></div>
 </form></dialog>
 
 <dialog id="dlg-res"><form method="dialog">
+  <datalist id="dl-res-rooms"></datalist>
   <h3 id="dlg-res-title">Reservation</h3>
   <div class="grid2">
     <label class="f">Arrival<input name="arrivalDate" type="date" /></label>
     <label class="f">Departure<input name="departureDate" type="date" /></label>
     <label class="f">Room type<select name="roomType"><option>STA</option><option>DLX</option><option>STE</option><option>PRS</option></select></label>
-    <label class="f">Room number<select name="roomId"></select></label>
+    <label class="f">Room number<input name="roomId" list="dl-res-rooms" placeholder="type or pick; a new number is created" /></label>
+    <label class="chk" id="res-auto-wrap"><input type="checkbox" name="autoRoom" /> Auto-generate room number</label>
     <label class="f">Rate code<select name="ratePlanCode"><option>BAR</option><option>DAILYBB</option><option>AAA</option><option>CORP</option></select></label>
     <label class="f">Rate amount<input name="rateAmount" type="number" min="0" step="0.01" /></label>
     <label class="f">Adults<input name="adults" type="number" min="1" /></label>
@@ -610,7 +613,7 @@ $('#btn-bulk-edit').onclick = async () => {
   $('#dlg-edit-title').textContent = `Edit ${selected.size} selected reservation${selected.size === 1 ? '' : 's'}`;
   openForm($('#dlg-edit'), { intervalMs: 0 }, (d) => {
     const fields = {};
-    for (const row of $('#edit-fields tr[data-k]')) {
+    for (const row of $$('#edit-fields tr[data-k]')) {
       if (!$('[data-on]', row).checked) continue;
       const mode = $('[data-mode]', row).value;
       fields[row.dataset.k] = mode === 'random' ? { mode } : mode === 'value' ? { mode, value: $('[data-value]', row).value } : { mode, from: $('[data-from]', row).value, to: $('[data-to]', row).value };
@@ -642,16 +645,28 @@ $('#btn-bulk').onclick = () => openForm($('#dlg-bulk'), { arrivalFrom: today(), 
   run(api('POST', '/mock/api/reservations/bulk', d), `Creating ${d.count} reservations`);
 });
 
-// Room number: a list of the rooms of the chosen room type. Required when creating, optional when editing.
+// Room number: type one (a new number becomes a new room) or pick from the rooms of the chosen type.
+// Creating: a room number or "Auto-generate" is required. Editing: optional.
 let rooms = [];
-function fillRooms(selected, required) {
+function listRooms() {
   const f = $('#dlg-res form');
-  const list = rooms.filter((x) => x.roomType === f.roomType.value);
-  f.roomId.innerHTML = `<option value="">${required ? 'Select a room…' : 'Not assigned'}</option>` +
-    list.map((x) => `<option value="${x.roomId}">${x.roomId}${x.occupiedBy ? ` · in house now (${x.occupiedBy})` : ''}</option>`).join('');
-  f.roomId.required = required;
-  f.roomId.value = list.some((x) => x.roomId === selected) ? selected : '';
-  f.roomType.onchange = () => fillRooms(f.roomId.value, required);
+  $('#dl-res-rooms').innerHTML = rooms.filter((x) => x.roomType === f.roomType.value)
+    .map((x) => `<option value="${x.roomId}">${x.roomType}${x.occupiedBy ? ` · in house now (${x.occupiedBy})` : ''}</option>`).join('');
+}
+function fillRooms(selected, creating) {
+  const f = $('#dlg-res form');
+  $('#res-auto-wrap').style.display = creating ? '' : 'none';
+  f.autoRoom.checked = false;
+  f.roomId.disabled = false;
+  f.roomId.required = creating;
+  f.roomId.value = selected || '';
+  f.roomType.onchange = listRooms;
+  f.autoRoom.onchange = () => {
+    f.roomId.disabled = f.autoRoom.checked;
+    f.roomId.required = creating && !f.autoRoom.checked;
+    if (f.autoRoom.checked) f.roomId.value = '';
+  };
+  listRooms();
 }
 
 $('#btn-new-res').onclick = async () => {
@@ -659,8 +674,9 @@ $('#btn-new-res').onclick = async () => {
   $('#dlg-res-title').textContent = 'New reservation';
   $('#res-prof-wrap').style.display = '';
   openForm($('#dlg-res'), { arrivalDate: today(), departureDate: plusDays(today(), 2), adults: 1, children: 0, roomType: 'STA', ratePlanCode: 'BAR', rateAmount: 129 }, (d) => {
+    d.autoRoom = d.autoRoom === 'on';
     clean(d, ['rateAmount', 'adults', 'children']);
-    run(api('POST', '/mock/api/reservations', d), 'Reservation created');
+    run(api('POST', '/mock/api/reservations', d), 'Reservation created').then((r) => toast(`Reservation ${r.id} created in room ${r.roomId}`));
   });
   fillRooms('', true);
 };
@@ -670,6 +686,7 @@ async function editRes(r) {
   $('#res-prof-wrap').style.display = 'none';
   openForm($('#dlg-res'), r, (d) => {
     delete d.profileId;
+    delete d.autoRoom;
     clean(d, ['rateAmount', 'adults', 'children']);
     run(api('PUT', `/mock/api/reservations/${r.id}`, d), `Updated ${r.id}`);
   });
