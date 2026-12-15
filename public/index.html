@@ -48,7 +48,7 @@
   h4 { margin: 14px 0 8px; font-size: 13px; }
   form label { display: flex; flex-direction: column; gap: 3px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
   form label.chk { flex-direction: row; align-items: center; gap: 6px; color: var(--ink); font-size: 13px; }
-  input { font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  input, select { font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
   pre { margin: 0; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-all; }
   .empty, .muted { color: var(--muted); }
   details { margin-top: 14px; }
@@ -101,8 +101,14 @@ function card(x) {
   const base = `/api/mocks/${x.id}`;
   const share = !x.canShare ? '' : `
     <div class="share">
-      <label><input type="checkbox" ${x.sharing ? 'checked' : ''} ${busy ? 'disabled' : ''} onchange="act('${base}/share','POST',{enabled:this.checked})"> Share via Cloudflare</label>
-      ${x.sharing ? `<p class="meta">Only the mock's API is public. Credentials are required and generated for you (see Connection). The URL changes each time the mock restarts.</p>` : ''}
+      <div class="url">
+        <label><input type="checkbox" ${x.sharing ? 'checked' : ''} ${busy ? 'disabled' : ''} onchange="act('${base}/share','POST',{enabled:this.checked,tunnel:'${x.tunnel}'})"> Share publicly via</label>
+        <select ${busy ? 'disabled' : ''} onchange="act('${base}/share','POST',{enabled:${x.sharing},tunnel:this.value})">
+          <option value="tailscale" ${x.tunnel === 'tailscale' ? 'selected' : ''}>Tailscale Funnel (ts.net)</option>
+          <option value="cloudflare" ${x.tunnel === 'cloudflare' ? 'selected' : ''}>Cloudflare quick tunnel</option>
+        </select>
+      </div>
+      ${x.sharing ? `<p class="meta">Only the mock's API is public. Credentials are required and generated for you (see Connection). ${x.tunnel === 'tailscale' ? 'The ts.net URL stays the same across restarts.' : 'The URL changes each time the mock restarts.'}</p>` : ''}
       ${x.share ? `<div class="url"><span class="badge ${x.share.status}">${x.share.status}</span>${x.share.url ? `<code>${esc(x.share.url)}</code>${copyBtn(x.share.url)}` : ''}</div>` : ''}
       ${x.share?.error ? `<p class="err">${esc(x.share.error)}</p>` : ''}
     </div>`;

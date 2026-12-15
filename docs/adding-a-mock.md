@@ -23,7 +23,7 @@ A mock is a folder in `mocks/` that contains a `mock.json`. MockMan finds it at 
 | `infoPath` | | Path that returns JSON connection details, shown in the **Connection** dialog. It is called with `X-Forwarded-Host` (and `X-Forwarded-Proto: https` for the public view), so URLs can be built from those headers. |
 | `uiPath` | | Path of the mock's own web UI, opened by **Open UI** |
 | `settings` | | `[{ "env", "label", "default", "type"?: "boolean" }]`: options shown in **Settings** and passed to the mock as env vars. Only saved values are passed; `default` should match the mock's own default. |
-| `share.paths` | | Path prefixes that are public through Cloudflare. Without `share`, the mock cannot be shared. A prefix ending in `/` matches everything under it; any other value matches that exact path and its subpaths. |
+| `share.paths` | | Path prefixes that are public when the mock is shared (Tailscale Funnel or Cloudflare). Without `share`, the mock cannot be shared. A prefix ending in `/` matches everything under it; any other value matches that exact path and its subpaths. |
 | `share.env` | | Env vars forced while shared, e.g. `{ "STRICT_AUTH": "true" }` |
 | `share.secrets` | | Env var names that get a random value, generated once, while shared |
 | `connection.fields` | | `[label, template]` pairs shown at the top of **Connection & credentials**, e.g. `["Client id", "{credentials.clientId}"]`. `{path}` is filled from the `infoPath` response; `{baseUrl}` is the local or public base URL. |

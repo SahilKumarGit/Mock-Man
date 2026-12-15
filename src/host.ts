@@ -42,7 +42,8 @@ async function handle(req: IncomingMessage, path: string) {
   else if (req.method === 'PUT' && action === 'settings') {
     if (updateSettings(x, await readJson(req))) background(restart(x));
   } else if (req.method === 'POST' && action === 'share') {
-    if (setSharing(x, !!(await readJson(req)).enabled)) background(restart(x));
+    const b = await readJson(req);
+    if (setSharing(x, !!b.enabled, b.tunnel)) background(restart(x));
   } else throw new ApiError(404, 'Not found.');
   return view(x);
 }

@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { createServer } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startShare, type Share } from './share.js';
+import { startShare, PROVIDERS, type Provider, type Share } from './share.js';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const MOCKS_DIR = resolve(process.env.MOCKMAN_MOCKS || join(ROOT, 'mocks'));
@@ -51,6 +51,7 @@ interface Saved {
   port?: number;
   env?: Record<string, string>;
   secrets?: Record<string, string>;
+  tunnel?: Provider;
 }
 export interface Mock {
   id: string;
@@ -95,6 +96,11 @@ function loadManifests(): Map<string, Mock> {
 
 export const mocks = loadManifests();
 const saved: Record<string, Saved> = existsSync(SETTINGS_FILE) ? JSON.parse(readFileSync(SETTINGS_FILE, 'utf8')) : {};
+
+/** Tunnel chosen when MockMan was started (mockman.sh sets it): tailscale or cloudflare becomes every mock's provider; none turns sharing off. */
+const ENV_TUNNEL = process.env.MOCKMAN_TUNNEL ?? '';
+const SHARING_OFF = ENV_TUNNEL === 'none';
+if ((PROVIDERS as string[]).includes(ENV_TUNNEL)) for (const x of mocks.values()) if (x.m.share) (saved[x.id] ??= {}).tunnel = ENV_TUNNEL as Provider;
 function save() {
   mkdirSync(DATA_DIR, { recursive: true });
   writeFileSync(SETTINGS_FILE, JSON.stringify(saved, null, 2), { mode: 0o600 });
@@ -176,7 +182,7 @@ export async function start(x: Mock) {
       const ok = await fetch(`http://127.0.0.1:${port}${x.m.healthPath}`, { signal: AbortSignal.timeout(1000) }).then((r) => r.ok, () => false);
       if (ok) {
         x.status = 'running';
-        if (x.sharing) x.share = startShare(port, x.m.share!.paths, join(DATA_DIR, 'bin'), (s) => log(x, `[tunnel] ${s}`));
+        if (x.sharing) x.share = openTunnel(x);
         return;
       }
       if (Date.now() > deadline) throw new Error(`No answer on ${x.m.healthPath} within 60 s.`);
@@ -234,9 +240,23 @@ export function updateSettings(x: Mock, body: any): boolean {
   return !!x.proc;
 }
 
-/** Turns sharing on or off. Shared mocks run with the manifest's share env and generated secrets. Returns true when a (re)start is needed. */
-export function setSharing(x: Mock, on: boolean): boolean {
+const providerOf = (x: Mock): Provider => saved[x.id]?.tunnel ?? 'cloudflare';
+const openTunnel = (x: Mock) => startShare(portOf(x), x.m.share!.paths, join(DATA_DIR, 'bin'), (s) => log(x, `[tunnel] ${s}`), providerOf(x));
+
+/** Turns sharing on or off, or switches the tunnel provider. Shared mocks run with the manifest's share env and generated secrets. Returns true when a (re)start is needed. */
+export function setSharing(x: Mock, on: boolean, provider?: string): boolean {
   if (!x.m.share) throw new ApiError(400, `${x.m.name} cannot be shared.`);
+  if (SHARING_OFF) throw new ApiError(400, 'Sharing is off (MockMan was started with tunnel "none"). Run ./mockman.sh again and pick a tunnel.');
+  if (provider !== undefined && provider !== providerOf(x)) {
+    if (!PROVIDERS.includes(provider as Provider)) throw new ApiError(400, `Tunnel must be one of ${PROVIDERS.join(', ')}.`);
+    (saved[x.id] ??= {}).tunnel = provider as Provider;
+    save();
+    if (on && x.sharing && x.status === 'running') {
+      x.share?.close();
+      x.share = openTunnel(x);
+      return false;
+    }
+  }
   if (on === x.sharing) return false;
   if (on) {
     const s = (saved[x.id] ??= {});
@@ -284,8 +304,9 @@ export const view = (x: Mock) => ({
   port: portOf(x),
   uiUrl: x.m.uiPath === undefined ? null : `http://localhost:${portOf(x)}${x.m.uiPath}`,
   hasInfo: !!x.m.infoPath,
-  canShare: !!x.m.share,
+  canShare: !!x.m.share && !SHARING_OFF,
   sharing: x.sharing,
+  tunnel: providerOf(x),
   share: x.share && { status: x.share.status, url: x.share.url, error: x.share.error },
   settings: (x.m.settings ?? []).map((s) => ({ ...s, value: saved[x.id]?.env?.[s.env] ?? s.default })),
 });
